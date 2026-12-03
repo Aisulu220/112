@@ -1,0 +1,480 @@
+#{index + 1} Professional Doctor
++7 700 000 00 00
+06:00
+08:00
+08:00 · 300 мл
+09:00 AM - 06:00 PM
+1. By using the application, you agree to these demo terms. {'\n\n'}2. You are responsible for maintaining the security of your account. {'\n\n'}3. Appointment information displayed in this demonstration is not a confirmed medical booking. {'\n\n'}4. Information in this application is provided for demonstration purposes. {'\n\n'}5. The application should not replace consultation with a qualified healthcare professional.
+1.2 / 2.0 литр
+1.2 л
+10 AM
+101
+102
+103
+11 AM
+112
+118/78
+12 PM
+12 қараша
+120/80
+122/80
+12:00 · 500 мл
+13:00
+15 Years Experience
+15:00 · 400 мл
+19 қараша
+20 / 30 минут
+20:00
+22:30
+26 қараша
+3 sample records available
+300 мл
+4 sample test records
+4.8 / 5.0
+4.9 / 5.0
+400 мл
+500 мл
+6 / 8 сағат
+6 000 / 10 000 қадам
+60% орындалды
+60.5 кг
+61.0 кг
+61.3 кг
+7 сағат 30 минут
+72 bpm
+74 bpm
+76
+76 bpm
+9 AM
+A common cold is a mild viral infection affecting the nose and throat.
+About
+Active Treatment
+Add Review
+Age
+All Appointment
+All results shown are fictional sample data. Actual reference ranges may vary by laboratory and patient.
+Appointment
+Are you sure you want to delete your account? This action may permanently remove your profile, appointments and personal information.
+Are you sure you want to log out?
+Available Doctors
+Available Time
+Back to Login
+Blood Pressure
+Blood Test Report
+Blood Tests
+Book Appointment
+COVID-19 Vaccine
+Can't find your answer? Contact our support team.
+Cancel
+Cancel Appointment
+Cancelled
+Career Path
+Change Password
+Chat
+Choose Time Slot
+Choose one of the following ways to contact us. We are always ready to help you.
+City Medical Center
+Clinical Experience — Specialist Medical Center.
+Comfort / Hydration Score
+Common Cold
+Common Symptoms
+Complete
+Completed
+Confirm Appointment
+Confirm Password
+Confirm password
+Contact Us
+Contact your doctor if you experience unexpected side effects.
+Contact your healthcare provider if you have questions.
+Continue
+Cough, sore throat, runny nose
+Create New Password
+Daily Treatment Adherence
+Date & Time
+Date Administered
+Delete Account
+Delete My Account
+Dermato-Endocrinology
+Describe your problem
+Detailed health diagnosis information
+Diagnosis Date
+Diagnosis Details
+Diagnosis History
+Diagnosis Information
+Doctor
+Doctor Info
+Doctor Reviews
+Doctors
+Dose
+Dr. Olivia Turner
+Dr. Olivia Turner, M.D.
+Dr. Olivia is typing...
+Dr. Sarah Wilson
+Drink enough fluids.
+Edit Profile
+Email
+Email Address
+Email or Mobile Number
+Emergency Contacts
+Enter Your Reason
+Enter password
+Enter your age
+Enter your email
+Enter your email address. We will help you reset your password.
+Enter your name
+Enter your phone
+Enter your symptoms here...
+Error
+Experienced dermatologist specializing in clinical skin care, acne treatment, and hormone-related skin conditions with personalized consultations.
+FAQ
+Favorite
+Female
+Female Doctors
+Focus
+Follow the schedule prescribed by your doctor.
+Follow your doctor's advice.
+Follow your healthcare professional's instructions for your treatment.
+Forgot Password?
+Frequently Asked Questions
+Full Name
+Full name
+Gender
+Get enough rest and sleep.
+HEALTH CARE
+Health Goals
+Health Overview
+Healthcare Provider
+Heart Rate
+Hello!
+Help Center
+Hi, Welcome Back
+Highlights
+How Can We Help You?
+How does your skin feel?
+Important Information
+Important Reminders
+Information about your treatment plan
+Invalid email
+John Doe
+Keep My Account
+Keep track of your treatment progress.
+Keep track of your vaccination history
+Keep your official vaccination certificate in a safe place.
+Laboratory Tests
+Log In
+Login into your account
+Logout
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Welcome to Skin Firts Dermatology Center.
+Make Appointment
+Male
+Male Doctors
+Manage your laboratory test records
+Manage your treatment plans
+Mark all
+Medical Documents
+Medical Education — University of Medical Sciences.
+Medical History
+Medical dermatology, skin diagnostics, and long-term treatment plans.
+Medication
+Medication & Care
+Medication Treatment
+Mobile Number
+Monday - Friday
+My Blood Tests
+My Diagnosis
+My Profile
+My Symptoms
+My Treatments
+My Vaccines
+New Account
+No Results Found
+No doctors found
+No favorite doctors yet
+Notes
+Notification Setting
+Notifications ({unreadCount})
+November 20, 2026
+November 2026
+OT
+October 15, 2026
+Our medical specialist provides professional consultations and personalized skin care recommendations. The doctor focuses on diagnosis, prevention and modern treatment methods.
+Password
+Password Manager
+Patient
+Patient Details
+Personal Information
+Phone Number
+Please enter and confirm your new password.
+Please select a reason for cancelling your scheduled appointment:
+Popular Topic
+Privacy Policy
+Professional Development — Advanced Dermatology.
+Profile
+Rating
+Re-Book
+Recent Entries
+Recommendations
+Reference range: {item.range}
+Reschedule
+Reset Password
+Review
+Sample Record
+Save Changes
+Save Daily Log
+Schedule
+Search doctors...
+Search...
+Second Dose
+See all
+Select a symptom to learn more about it.
+Select date
+Services
+Set Password
+Settings
+Share your consultation experience and rate the specialist.
+Sign Up
+Skin Diary
+Start Date
+Success
+Support Hours
+Symptoms
+Tap a medication to mark it as completed for today.
+Terms & Conditions
+Test Parameters
+Test Results
+These are demonstration records. Check your official vaccination documents for accurate information.
+These are sample diagnosis records for demonstration only.
+These are sample health statistics. Update them with your own data.
+These are sample laboratory records. Consult your doctor about your test results.
+These are sample treatment plans. Always follow your doctor's instructions.
+This action cannot be undone once account deletion is connected.
+This is sample information for demonstration purposes only.
+This is sample information, not a real medical prescription.
+Time Slot
+Today
+Top Rated Doctors
+Track and monitor your symptoms
+Treatment Details
+Treatment Information
+Treatment Plans
+Treatment Type
+Try searching with another keyword.
+Try searching with another name
+Upcoming
+Vaccination Information
+Vaccination Records
+Vaccination record and administration information.
+Vaccinations
+Vaccine Details
+Vaccine Name
+View your health diagnosis records
+View your laboratory test results
+Water Tracker
+Weight Tracker
+Welcome
+Welcome to our Medical Health Mobile Application. {'\n\n'}1. Information Collection {'\n'}Our application may collect basic account information, including your name, email address and phone number. This information is used to provide application services. {'\n\n'}2. Personal Information {'\n'}Your personal information should be handled securely. Users should only provide information required for the application features. {'\n\n'}3. Medical Information {'\n'}Medical information should be treated as confidential. Do not use this demo application as a replacement for professional medical advice. {'\n\n'}4. Data Security {'\n'}We aim to protect account information from unauthorized access. Actual security requires a properly configured backend and secure storage. {'\n\n'}5. Third Party Services {'\n'}Some application functions may use third-party services. Their privacy practices may differ. {'\n\n'}6. User Rights {'\n'}Users should have access to their account information and appropriate ways to request changes or account deletion. {'\n\n'}7. Contact {'\n'}For questions about this policy, contact our support team.
+Write here...
+Write observations, triggers, or care notes...
+Write your comment here...
+Yes, Logout
+You have successfully opened the application.
+Your Appointment
+Your Health Statistics
+Your Schedule
+Your daily health information
+Your full name
+Your personal health records
+Your vaccination information
+example@email.com
+example@example.com
+navigation('login')} > Log In
+navigation('login')}> ‹
+navigation('signup')} > Sign Up
+{DAYS[selectedDayIndex].day}, {DAYS[selectedDayIndex].date} Nov · {selectedTime}
+{ageOpt}
+{completedCount}/{meds.length}
+{dayNum}
+{day}
+{doctorName}
+{entry.date} · {entry.hydration}%
+{g}
+{isPlayingVoice ? "❚❚" : "▶"}
+{isPlayingVoice ? '❚❚' : '▶'}
+{item.answer}
+{item.date}
+{item.day}
+{item.description}
+{item.doctor.replace('Dr. ', '').slice(0, 2).toUpperCase()}
+{item.dosage} · {item.timeOfDay}
+{item.question}
+{item.severity}
+{item.status}
+{item.subtitle}
+{item.taken ? '✓ Done' : 'Mark'}
+{item.title}
+{item.value}
+{item}
+{m}
+{patientType} ({age}, {gender})
+{problemText.trim() ? problemText.trim() : "Routine dermatological consultation and skin care review."}
+{profileData.avatar}
+{profileData.fullName}
+{service.description}
+{slot}
+{type}
+{val}%
+Айдана С.
+Алдағы оқиғалар
+Аллергия туралы жеке ақпарат
+Аллергияларыңызды бақылап, дәрігерге хабарлауды ұмытпаңыз.
+Апталық статистика
+Аурухана туралы
+Аурухана іздеу
+Ауруханалар
+Ашық
+Белгілері
+Белсенді
+Бірыңғай шұғыл қызмет
+Бүгін
+Бүгінгі су ішу
+Бүгінгі ұйқы ұзақтығы
+Бұл мысал ретінде берілген деректер. Нақты көрсеткіштерді медициналық құрылғы арқылы тексеріңіз.
+Бұл тек мысал деректер. Қан қысымын арнайы медициналық құралмен өлшеңіз.
+Бұл тізім демонстрациялық мақсатта жасалған. Мекемелердің нақты мекенжайы мен қызметін алдын ала тексеріңіз.
+Бұл экранда әзірге үлгі құжаттар көрсетілген.
+Бұл экрандағы атау, мекенжай және байланыс мәліметтері — үлгі деректер. Нақты ақпаратты ауруханадан тексеріңіз.
+Бұл экрандағы ақпарат — демонстрациялық деректер. Нақты сақтандыру мәліметтерін ресми ұйымнан тексеріңіз.
+Бұл экрандағы мәліметтер — үлгі ақпарат. Нақты мекенжай мен жұмыс уақытын дәріханадан тексеріңіз.
+Бұл экрандағы салмақ мәндері мысал ретінде берілген.
+Бұл — үлгі ақпарат. Нақты аллергияларыңызды дәрігермен анықтаңыз.
+Бұл — үлгі тізім. Дәріханалардың нақты орналасуы мен жұмыс уақытын алдын ала тексеріңіз.
+Вакцинация құжаты
+Дене белсенділігі
+Дене салмағының өзгерісін бақылаңыз
+Денсаулығыңызды қорғаңыз
+Денсаулық күнтізбесі
+Денсаулық мақсаттары
+Денсаулық құжаттарыңыз бір жерде
+Дәрігер қорытындысы
+Дәрігер өте жақсы қабылдады. Барлығын түсінікті түсіндірді.
+Дәрігерлер пікірлері
+Дәрігерлер туралы пікірлер
+Дәрігерлердің бағалары мен пікірлері
+Дәріхана туралы
+Дәріхана іздеу
+Дәріханалар
+Дәріханалар мен олардың ақпараты
+Дәріханалар тізімі
+Дәріхананың толық мәліметтері
+Екпе туралы ақпарат
+Екі апта бұрын
+Жарамдылық мерзімі
+Жақсы көрсеткіш!
+Жақын медициналық мекемелер
+Жедел жәрдем
+Жедел қызмет нөмірлері
+Жеке медициналық мәліметтер
+Жүрек соғу жиілігін бақылау
+Жүрек соғысы
+Жүрек соғысы туралы
+Зертхана нәтижелері
+Кешке
+Кеңес: Күні бойы суды аз-аздан ішіп отырыңыз.
+Кішкентай қадамдар үлкен нәтижеге жеткізеді!
+Күнделікті мақсаттар
+Күнделікті су мөлшерін бақылаңыз
+Күнделікті әдеттеріңізді бақылап, мақсаттарыңызға жетіңіз.
+Күнтізбедегі кездесулер — үлгі ақпарат. Өз жоспарларыңызға сәйкес өзгертіңіз.
+Күніне 7–9 сағат ұйықтауға тырысыңыз. Тұрақты ұйқы режимі денсаулыққа пайдалы.
+Көпсалалы медициналық мекеме
+Көрсетілген мәліметтер — үлгі деректер. Нақты сақтандыру мәртебесін ресми жүйеден тексеріңіз.
+Мадина К.
+Мақсат: 2.0 литр
+Маңызды байланыстар
+Маңызды медициналық оқиғаларды бақылаңыз
+Маңызды!
+Медициналық дәріхана
+Медициналық карта
+Медициналық көмек
+Медициналық мекемелер тізімі
+Медициналық мекеменің толық ақпараты
+Медициналық сақтандыру
+Медициналық құжаттар
+Медициналық құжаттарыңызды осы жерден қарай аласыз.
+Менің аллергияларым
+Менің мақсаттарым
+Менің сақтандыруларым
+Менің құжаттарым
+Мысал көрсеткіш
+Мәртебесі
+Негізгі ақпарат
+Негізгі мәліметтер
+Нұрлан А.
+Нөмірлер Қазақстандағы шұғыл қызметтерге арналған. Қазір бұл экранда қоңырау шалу функциясы қосылмаған.
+Орталық дәріхана
+Орташа баға
+Ояну уақыты
+Полиция
+Пікірлер мен бағалар әзірге үлгі ретінде берілген.
+Салауатты өмір салтына арналған мақсаттар
+Салмақ бақылауы
+Салмақ тарихы
+Сақтандыру белсенді
+Сақтандыру мәліметтері
+Сақтандыру мәртебесі
+Сақтандыру мәртебесі үлгі ретінде көрсетілген
+Сақтандыру туралы ақпаратты осы бөлімнен көре аласыз.
+Сақтандыру туралы толық ақпарат
+Сақтандыруларыңыз туралы ақпарат
+Соңғы өлшеу: бүгін
+Су ішу
+Су ішу бақылауы
+Талдау қорытындылары
+Таңертең
+Тіркелген аллергиялар
+Түскі уақыт
+Түсте
+Түстен кейін
+Төтенше жағдайда қажетті қызметтерге хабарласыңыз.
+Төтенше жағдайлар
+Шұғыл байланыс нөмірлері
+Шұғыл көмек
+Шұғыл қызметтер
+мм сын. бағ.
+соғу / минут
+Қабылдау жақсы өтті. Дәрігер мұқият қарады.
+Қадам саны
+Қажет болған жағдайда жедел қызметтер
+Қажетті қызметтермен жылдам байланысу
+Қазіргі салмақ
+Қалалық орталық аурухана
+Қалыпты көрсеткіш
+Қан қысымы
+Қан қысымының көрсеткіштерін бақылау
+Қаралу нәтижелері
+Қараша 2026
+Қауіпсіздік қызметі
+Қауіптілік деңгейі
+Қоңырау шалғанда мекенжайыңызды және жағдайды нақты түсіндіріңіз.
+Қызмет көрсету сапасы ұнады. Рақмет!
+Құжаттар тізімі
+Ұйықтау уақыты
+Ұйқы
+Ұйқы бақылауы
+Ұйқы режиміңізді қадағалаңыз
+Ұйқы туралы ақпарат
+Өлшеу тарихы
+Өмірге немесе денсаулыққа қауіп төнген жағдайда тиісті жедел қызметке хабарласыңыз.
+Өрт және құтқару
+Өрт сөндіру қызметі
+Өткен апта
+• Individual patient care
+• Modern diagnostic approaches
+• Professional medical consultations
+★ 5
+★ 5 · Almaty Clinic
+★ {item.rating}
+♥ {service.name}
+⭐ {doctor.rating} · {doctor.reviews} reviews
+💬 60
+🕒 Mon–Sat · 9:00–17:00
