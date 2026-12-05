@@ -1,6 +1,6 @@
 
-import React, { createContext, useContext, useState } from 'react';
-
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 type Language = 'en' | 'ru' | 'kk';
 
 const translations = {
@@ -419,6 +419,31 @@ const LanguageContext = createContext<ContextType | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>('en');
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const loadLanguage = async () => {
+      try {
+        const savedLanguage = await AsyncStorage.getItem('appLanguage');
+
+        if (savedLanguage === 'kk' || savedLanguage === 'ru' || savedLanguage === 'en') {
+          setLanguage(savedLanguage);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+
+    loadLanguage();
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      AsyncStorage.setItem('appLanguage', language).catch(console.error);
+    }
+  }, [language, isLoaded]);
 
   const t = (key: TranslationKey): string => {
     return translations[language][key] ?? translations.en[key];
@@ -430,6 +455,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     </LanguageContext.Provider>
   );
 }
+
+
+
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
