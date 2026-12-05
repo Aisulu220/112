@@ -2,9 +2,9 @@ import React from 'react';
 
 import { View, Text, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
 
-import ProfileHeader from '../components/ProfileHeader';
+import ProfileHeader from '../components/profile/ProfileHeader';
 
-import ProfileMenuItem from '../components/ProfileMenuItem';
+import ProfileMenuItem from '../components/profile/ProfileMenuItem';
 
 import { profileStyles as styles } from '../styles/profileStyles';
 
