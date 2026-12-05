@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { LanguageProvider } from './src/context/LanguageContext';
 import { NavigationContainer } from '@react-navigation/native';
@@ -44,7 +43,7 @@ import SkinDiaryScreen from './src/screens/health/SkinDiaryScreen';
 import RatingScreen from './src/screens/support/RatingScreen';
 import ReviewScreen from './src/screens/support/ReviewScreen';
 
-// 30 MEDICAL SCREENS
+// MEDICAL SCREENS
 import MedicalHistoryScreen from './src/screens/health/MedicalHistoryScreen';
 import HealthOverviewScreen from './src/screens/health/HealthOverviewScreen';
 import SymptomsScreen from './src/screens/health/SymptomsScreen';
@@ -75,6 +74,12 @@ import HealthGoalsScreen from './src/screens/health/HealthGoalsScreen';
 import MedicalDocumentsScreen from './src/screens/health/MedicalDocumentsScreen';
 import DoctorReviewsScreen from './src/screens/doctors/DoctorReviewsScreen';
 import EmergencyContactsScreen from './src/screens/emergency/EmergencyContactsScreen';
+
+// NEW HEALTH SCREENS
+import ClinicLocationsScreen from './src/screens/health/ClinicLocationsScreen';
+import LabResultsScreen from './src/screens/health/LabResultsScreen';
+import PrescriptionScreen from './src/screens/health/PrescriptionScreen';
+import WellnessTipsScreen from './src/screens/health/WellnessTipsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -150,6 +155,12 @@ const routeMap: Record<string, string> = {
   medicaldocuments: 'MedicalDocuments',
   doctorreviews: 'DoctorReviews',
   emergencycontacts: 'EmergencyContacts',
+
+  // NEW HEALTH ROUTES
+  prescription: 'Prescription',
+  labresults: 'LabResults',
+  wellnesstips: 'WellnessTips',
+  cliniclocations: 'ClinicLocations',
 };
 
 function getNavigation(navigation: any) {
@@ -168,122 +179,128 @@ export default function App() {
   return (
     <LanguageProvider>
       <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Splash"
-        screenOptions={{
-          headerShown: false,
-          animation: 'slide_from_right',
-        }}
-      >
-        {/* AUTH */}
-        <Stack.Screen name="Splash">
-          {({ navigation }) => (
-            <SplashScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+        <Stack.Navigator
+          initialRouteName="Splash"
+          screenOptions={{
+            headerShown: false,
+            animation: 'slide_from_right',
+          }}
+        >
+          {/* AUTH */}
+          <Stack.Screen name="Splash">
+            {({ navigation }) => (
+              <SplashScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="Welcome">
-          {({ navigation }) => (
-            <WelcomeScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+          <Stack.Screen name="Welcome">
+            {({ navigation }) => (
+              <WelcomeScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="Login">
-          {({ navigation }) => (
-            <LoginScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+          <Stack.Screen name="Login">
+            {({ navigation }) => (
+              <LoginScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="Hello">
-          {({ navigation }) => (
-            <HelloScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+          <Stack.Screen name="Hello">
+            {({ navigation }) => (
+              <HelloScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="SignUp">
-          {({ navigation }) => (
-            <SignUpScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+          <Stack.Screen name="SignUp">
+            {({ navigation }) => (
+              <SignUpScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="Password">
-          {({ navigation }) => (
-            <PasswordScreen navigation={getNavigation(navigation)} />
-          )}
-        </Stack.Screen>
+          <Stack.Screen name="Password">
+            {({ navigation }) => (
+              <PasswordScreen navigation={getNavigation(navigation)} />
+            )}
+          </Stack.Screen>
 
-        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-        <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+          <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+          <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
 
-        {/* MAIN */}
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Doctors" component={DoctorsScreen} />
-        <Stack.Screen name="DoctorInfo" component={DoctorInfoScreen} />
-        <Stack.Screen name="FavoriteDoctors" component={FavoriteDoctorsScreen} />
-        <Stack.Screen name="FavoriteServices" component={FavoriteServicesScreen} />
-        <Stack.Screen name="MaleDoctors" component={MaleDoctorsScreen} />
-        <Stack.Screen name="FemaleDoctors" component={FemaleDoctorsScreen} />
+          {/* MAIN */}
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Doctors" component={DoctorsScreen} />
+          <Stack.Screen name="DoctorInfo" component={DoctorInfoScreen} />
+          <Stack.Screen name="FavoriteDoctors" component={FavoriteDoctorsScreen} />
+          <Stack.Screen name="FavoriteServices" component={FavoriteServicesScreen} />
+          <Stack.Screen name="MaleDoctors" component={MaleDoctorsScreen} />
+          <Stack.Screen name="FemaleDoctors" component={FemaleDoctorsScreen} />
 
-        {/* APPOINTMENTS */}
-        <Stack.Screen name="Calendar" component={ScheduleScreen} />
-        <Stack.Screen name="Chat" component={ChatScreen} />
-        <Stack.Screen name="AllAppointments" component={AllAppointmentScreen} />
-        <Stack.Screen name="UpcomingAppointment" component={UpcomingAppointmentScreen} />
-        <Stack.Screen name="CancelledAppointments" component={CancelledAppointmentScreen} />
-        <Stack.Screen name="CancelAppointment" component={CancelAppointmentScreen} />
+          {/* APPOINTMENTS */}
+          <Stack.Screen name="Calendar" component={ScheduleScreen} />
+          <Stack.Screen name="Chat" component={ChatScreen} />
+          <Stack.Screen name="AllAppointments" component={AllAppointmentScreen} />
+          <Stack.Screen name="UpcomingAppointment" component={UpcomingAppointmentScreen} />
+          <Stack.Screen name="CancelledAppointments" component={CancelledAppointmentScreen} />
+          <Stack.Screen name="CancelAppointment" component={CancelAppointmentScreen} />
 
-        {/* PROFILE AND SETTINGS */}
-        <Stack.Screen name="Profile" component={MyProfileScreen} />
-        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
-        <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
-        <Stack.Screen name="PasswordManager" component={PasswordManagerScreen} />
-        <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
-        <Stack.Screen name="HelpCenter" component={HelpCenterScreen} />
+          {/* PROFILE AND SETTINGS */}
+          <Stack.Screen name="Profile" component={MyProfileScreen} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+          <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
+          <Stack.Screen name="PasswordManager" component={PasswordManagerScreen} />
+          <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+          <Stack.Screen name="HelpCenter" component={HelpCenterScreen} />
 
-        {/* OTHER */}
-        <Stack.Screen name="MedicationTracker" component={MedicationTrackerScreen} />
-        <Stack.Screen name="SkinDiary" component={SkinDiaryScreen} />
-        <Stack.Screen name="Rating" component={RatingScreen} />
-        <Stack.Screen name="Review" component={ReviewScreen} />
+          {/* OTHER */}
+          <Stack.Screen name="MedicationTracker" component={MedicationTrackerScreen} />
+          <Stack.Screen name="SkinDiary" component={SkinDiaryScreen} />
+          <Stack.Screen name="Rating" component={RatingScreen} />
+          <Stack.Screen name="Review" component={ReviewScreen} />
 
-        {/* MEDICAL SCREENS */}
-        <Stack.Screen name="MedicalHistory" component={MedicalHistoryScreen} />
-        <Stack.Screen name="HealthOverview" component={HealthOverviewScreen} />
-        <Stack.Screen name="Symptoms" component={SymptomsScreen} />
-        <Stack.Screen name="SymptomDetails" component={SymptomDetailsScreen} />
-        <Stack.Screen name="Diagnosis" component={DiagnosisScreen} />
-        <Stack.Screen name="DiagnosisDetails" component={DiagnosisDetailsScreen} />
-        <Stack.Screen name="Treatment" component={TreatmentScreen} />
-        <Stack.Screen name="TreatmentDetails" component={TreatmentDetailsScreen} />
-        <Stack.Screen name="Vaccination" component={VaccinationScreen} />
-        <Stack.Screen name="VaccinationDetails" component={VaccinationDetailsScreen} />
-        <Stack.Screen name="BloodTest" component={BloodTestScreen} />
-        <Stack.Screen name="TestResults" component={TestResultsScreen} />
-        <Stack.Screen name="Allergy" component={AllergyScreen} />
-        <Stack.Screen name="Emergency" component={EmergencyScreen} />
-        <Stack.Screen name="Insurance" component={InsuranceScreen} />
-        <Stack.Screen name="InsuranceDetails" component={InsuranceDetailsScreen} />
-        <Stack.Screen name="Hospital" component={HospitalScreen} />
-        <Stack.Screen name="HospitalDetails" component={HospitalDetailsScreen} />
-        <Stack.Screen name="Pharmacy" component={PharmacyScreen} />
-        <Stack.Screen name="PharmacyDetails" component={PharmacyDetailsScreen} />
-        <Stack.Screen name="HealthCalendar" component={HealthCalendarScreen} />
-        <Stack.Screen name="SleepTracker" component={SleepTrackerScreen} />
-        <Stack.Screen name="WaterTracker" component={WaterTrackerScreen} />
-        <Stack.Screen name="HeartRate" component={HeartRateScreen} />
-        <Stack.Screen name="BloodPressure" component={BloodPressureScreen} />
-        <Stack.Screen name="WeightTracker" component={WeightTrackerScreen} />
-        <Stack.Screen name="HealthGoals" component={HealthGoalsScreen} />
-        <Stack.Screen name="MedicalDocuments" component={MedicalDocumentsScreen} />
-        <Stack.Screen name="DoctorReviews" component={DoctorReviewsScreen} />
-        <Stack.Screen name="EmergencyContacts" component={EmergencyContactsScreen} />
+          {/* MEDICAL SCREENS */}
+          <Stack.Screen name="MedicalHistory" component={MedicalHistoryScreen} />
+          <Stack.Screen name="HealthOverview" component={HealthOverviewScreen} />
+          <Stack.Screen name="Symptoms" component={SymptomsScreen} />
+          <Stack.Screen name="SymptomDetails" component={SymptomDetailsScreen} />
+          <Stack.Screen name="Diagnosis" component={DiagnosisScreen} />
+          <Stack.Screen name="DiagnosisDetails" component={DiagnosisDetailsScreen} />
+          <Stack.Screen name="Treatment" component={TreatmentScreen} />
+          <Stack.Screen name="TreatmentDetails" component={TreatmentDetailsScreen} />
+          <Stack.Screen name="Vaccination" component={VaccinationScreen} />
+          <Stack.Screen name="VaccinationDetails" component={VaccinationDetailsScreen} />
+          <Stack.Screen name="BloodTest" component={BloodTestScreen} />
+          <Stack.Screen name="TestResults" component={TestResultsScreen} />
+          <Stack.Screen name="Allergy" component={AllergyScreen} />
+          <Stack.Screen name="Emergency" component={EmergencyScreen} />
+          <Stack.Screen name="Insurance" component={InsuranceScreen} />
+          <Stack.Screen name="InsuranceDetails" component={InsuranceDetailsScreen} />
+          <Stack.Screen name="Hospital" component={HospitalScreen} />
+          <Stack.Screen name="HospitalDetails" component={HospitalDetailsScreen} />
+          <Stack.Screen name="Pharmacy" component={PharmacyScreen} />
+          <Stack.Screen name="PharmacyDetails" component={PharmacyDetailsScreen} />
+          <Stack.Screen name="HealthCalendar" component={HealthCalendarScreen} />
+          <Stack.Screen name="SleepTracker" component={SleepTrackerScreen} />
+          <Stack.Screen name="WaterTracker" component={WaterTrackerScreen} />
+          <Stack.Screen name="HeartRate" component={HeartRateScreen} />
+          <Stack.Screen name="BloodPressure" component={BloodPressureScreen} />
+          <Stack.Screen name="WeightTracker" component={WeightTrackerScreen} />
+          <Stack.Screen name="HealthGoals" component={HealthGoalsScreen} />
+          <Stack.Screen name="MedicalDocuments" component={MedicalDocumentsScreen} />
+          <Stack.Screen name="DoctorReviews" component={DoctorReviewsScreen} />
+          <Stack.Screen name="EmergencyContacts" component={EmergencyContactsScreen} />
 
-        {/* NAVIGATION ALIASES */}
-        <Stack.Screen name="AllAppointment" component={AllAppointmentScreen} />
-        <Stack.Screen name="CancelledAppointment" component={CancelledAppointmentScreen} />
-        <Stack.Screen name="Schedule" component={ScheduleScreen} />
-      </Stack.Navigator>
+          {/* NEW HEALTH SCREENS */}
+          <Stack.Screen name="Prescription" component={PrescriptionScreen} />
+          <Stack.Screen name="LabResults" component={LabResultsScreen} />
+          <Stack.Screen name="WellnessTips" component={WellnessTipsScreen} />
+          <Stack.Screen name="ClinicLocations" component={ClinicLocationsScreen} />
+
+          {/* NAVIGATION ALIASES */}
+          <Stack.Screen name="AllAppointment" component={AllAppointmentScreen} />
+          <Stack.Screen name="CancelledAppointment" component={CancelledAppointmentScreen} />
+          <Stack.Screen name="Schedule" component={ScheduleScreen} />
+        </Stack.Navigator>
       </NavigationContainer>
     </LanguageProvider>
   );

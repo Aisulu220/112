@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useState } from 'react';
 
 type Language = 'en' | 'ru' | 'kk';
@@ -12,6 +13,7 @@ const translations = {
     english: 'English',
     russian: 'Russian',
     kazakh: 'Қазақша',
+
     healthSubtitle: 'YOUR PERSONAL HEALTH SPACE',
     healthTitle: 'Health Center',
     healthDescription: 'All your health services and information in one place',
@@ -31,6 +33,7 @@ const translations = {
     medicalServicesDesc: 'Hospitals, pharmacies and insurance',
     emergencyCenter: 'Emergency Center',
     emergencyCenterDesc: 'Emergency assistance and contacts',
+
     symptoms: 'Symptoms',
     diagnosis: 'Diagnosis',
     medicalHistory: 'Medical History',
@@ -53,6 +56,10 @@ const translations = {
     insurance: 'Insurance',
     emergencyHelp: 'Emergency Help',
     emergencyContacts: 'Emergency Contacts',
+    labResults: 'Laboratory Results',
+    clinicLocations: 'Clinic Locations',
+    prescription: 'Prescriptions',
+    wellnessTips: 'Wellness Tips',
 
     appointmentsTitle: 'Appointments',
     upcoming: 'Upcoming',
@@ -105,7 +112,31 @@ const translations = {
     fri: 'FRI',
     sat: 'SAT',
     healthNote: 'Health statistics and records should be updated with your own information.',
+
+    prescriptionsTitle: 'My Prescriptions',
+    prescriptionsSubtitle: 'Manage your prescribed medicines',
+    active: 'Active',
+    allPrescriptions: 'All prescriptions',
+    searchMedicine: 'Search medicine...',
+    prescribedBy: 'Prescribed by',
+    instructions: 'Instructions',
+    treatmentDuration: 'Treatment duration',
+    requestRefill: 'Request Refill',
+    refillRequested: 'Refill Requested',
+    refillSuccessTitle: 'Request submitted',
+    refillSuccessMessage: 'Your refill request has been recorded.',
+    noPrescriptions: 'No prescriptions available',
+    noSearchResults: 'No medicines found',
+    prescriptionNotice: 'Follow your doctor’s instructions. Do not change your medication without consulting your doctor.',
+
+    medicineAdapalene: 'Adapalene 0.1% Topical Gel',
+    medicinePanthenol: 'Panthenol Soothing Emulsion',
+    adapaleneInstructions: 'Apply a thin layer to clean, dry skin once daily in the evening.',
+    panthenolInstructions: 'Apply morning and night after cleansing to support skin barrier.',
+    days30: '30 days',
+    days45: '45 days',
   },
+
   ru: {
     settings: 'Настройки',
     notifications: 'Настройки уведомлений',
@@ -115,6 +146,7 @@ const translations = {
     english: 'Английский',
     russian: 'Русский',
     kazakh: 'Казахский',
+
     healthSubtitle: 'ВАШЕ ЛИЧНОЕ ПРОСТРАНСТВО ЗДОРОВЬЯ',
     healthTitle: 'Центр здоровья',
     healthDescription: 'Все медицинские услуги и информация в одном месте',
@@ -134,6 +166,7 @@ const translations = {
     medicalServicesDesc: 'Больницы, аптеки и страховка',
     emergencyCenter: 'Экстренная помощь',
     emergencyCenterDesc: 'Экстренная помощь и контакты',
+
     symptoms: 'Симптомы',
     diagnosis: 'Диагноз',
     medicalHistory: 'История болезни',
@@ -156,6 +189,10 @@ const translations = {
     insurance: 'Страхование',
     emergencyHelp: 'Срочная помощь',
     emergencyContacts: 'Экстренные контакты',
+    labResults: 'Результаты лаборатории',
+    clinicLocations: 'Расположение клиник',
+    prescription: 'Рецепты',
+    wellnessTips: 'Советы по здоровью',
 
     appointmentsTitle: 'Записи на приём',
     upcoming: 'Предстоящие',
@@ -208,7 +245,31 @@ const translations = {
     fri: 'ПТ',
     sat: 'СБ',
     healthNote: 'Обновляйте медицинские показатели и записи своими данными.',
+
+    prescriptionsTitle: 'Мои рецепты',
+    prescriptionsSubtitle: 'Управление назначенными лекарствами',
+    active: 'Активные',
+    allPrescriptions: 'Все рецепты',
+    searchMedicine: 'Поиск лекарства...',
+    prescribedBy: 'Назначил врач',
+    instructions: 'Инструкция',
+    treatmentDuration: 'Продолжительность лечения',
+    requestRefill: 'Запросить повторный рецепт',
+    refillRequested: 'Запрос отправлен',
+    refillSuccessTitle: 'Запрос отправлен',
+    refillSuccessMessage: 'Ваш запрос на повторный рецепт сохранён.',
+    noPrescriptions: 'Нет доступных рецептов',
+    noSearchResults: 'Лекарства не найдены',
+    prescriptionNotice: 'Следуйте рекомендациям врача. Не меняйте лечение без консультации с врачом.',
+
+    medicineAdapalene: 'Адапален 0,1%, гель для наружного применения',
+    medicinePanthenol: 'Успокаивающая эмульсия с пантенолом',
+    adapaleneInstructions: 'Наносить тонким слоем на чистую сухую кожу один раз в день вечером.',
+    panthenolInstructions: 'Наносить утром и вечером после очищения кожи для восстановления защитного барьера.',
+    days30: '30 дней',
+    days45: '45 дней',
   },
+
   kk: {
     settings: 'Баптаулар',
     notifications: 'Хабарландыру баптаулары',
@@ -218,6 +279,7 @@ const translations = {
     english: 'Ағылшын тілі',
     russian: 'Орыс тілі',
     kazakh: 'Қазақ тілі',
+
     healthSubtitle: 'СІЗДІҢ ЖЕКЕ ДЕНСАУЛЫҚ КЕҢІСТІГІҢІЗ',
     healthTitle: 'Денсаулық орталығы',
     healthDescription: 'Денсаулыққа қатысты барлық қызмет пен ақпарат бір жерде',
@@ -237,6 +299,7 @@ const translations = {
     medicalServicesDesc: 'Ауруханалар, дәріханалар және сақтандыру',
     emergencyCenter: 'Шұғыл көмек орталығы',
     emergencyCenterDesc: 'Шұғыл көмек және байланыс нөмірлері',
+
     symptoms: 'Белгілер',
     diagnosis: 'Диагноз',
     medicalHistory: 'Ауру тарихы',
@@ -259,6 +322,10 @@ const translations = {
     insurance: 'Сақтандыру',
     emergencyHelp: 'Шұғыл көмек',
     emergencyContacts: 'Шұғыл байланыстар',
+    labResults: 'Зертхана нәтижелері',
+    clinicLocations: 'Клиникалардың орналасуы',
+    prescription: 'Рецепттер',
+    wellnessTips: 'Денсаулық туралы кеңестер',
 
     appointmentsTitle: 'Қабылдауға жазылу',
     upcoming: 'Алдағы',
@@ -280,6 +347,7 @@ const translations = {
     doctorTab: 'Дәрігер',
     timeSlot: 'Уақыт',
     appointmentTab: 'Жазылу',
+    schedule: 'Жазылу',
     yearsExperience: '15 жылдық тәжірибе',
     profile: 'Профиль',
     doctorProfileText: 'Тері күтімі, безеуді емдеу және гормондарға байланысты тері мәселелері бойынша кеңес беретін тәжірибелі дерматолог.',
@@ -291,6 +359,7 @@ const translations = {
     patientDetails: 'Науқас туралы мәлімет',
     yourself: 'Өзім үшін',
     anotherPerson: 'Басқа адам үшін',
+    age: 'Жасы',
     gender: 'Жынысы',
     male: 'Ер',
     female: 'Әйел',
@@ -311,9 +380,30 @@ const translations = {
     thu: 'БЕЙ',
     fri: 'ЖҰМ',
     sat: 'СЕН',
-    schedule: 'Жазылу',
-    age: 'Жасы',
     healthNote: 'Денсаулық көрсеткіштері мен құжаттарына өз деректеріңізді енгізіңіз.',
+
+    prescriptionsTitle: 'Менің рецепттерім',
+    prescriptionsSubtitle: 'Тағайындалған дәрілерді басқару',
+    active: 'Белсенді',
+    allPrescriptions: 'Барлық рецепттер',
+    searchMedicine: 'Дәріні іздеу...',
+    prescribedBy: 'Тағайындаған дәрігер',
+    instructions: 'Қолдану нұсқаулығы',
+    treatmentDuration: 'Емдеу ұзақтығы',
+    requestRefill: 'Қайта рецепт сұрау',
+    refillRequested: 'Сұраныс жіберілді',
+    refillSuccessTitle: 'Сұраныс жіберілді',
+    refillSuccessMessage: 'Қайта рецепт сұрауыңыз сақталды.',
+    noPrescriptions: 'Қолжетімді рецепттер жоқ',
+    noSearchResults: 'Дәрі табылмады',
+    prescriptionNotice: 'Дәрігер нұсқауларын орындаңыз. Дәрігермен кеңеспей емді өзгертпеңіз.',
+
+    medicineAdapalene: 'Адапален 0,1%, сыртқа қолдануға арналған гель',
+    medicinePanthenol: 'Пантенол қосылған тыныштандыратын эмульсия',
+    adapaleneInstructions: 'Таза әрі құрғақ теріге кешке күніне бір рет жұқа қабатпен жағыңыз.',
+    panthenolInstructions: 'Терінің қорғаныш қабатын қолдау үшін тазалағаннан кейін таңертең және кешке жағыңыз.',
+    days30: '30 күн',
+    days45: '45 күн',
   },
 };
 
@@ -330,7 +420,9 @@ const LanguageContext = createContext<ContextType | null>(null);
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>('en');
 
-  const t = (key: TranslationKey) => translations[language][key];
+  const t = (key: TranslationKey): string => {
+    return translations[language][key] ?? translations.en[key];
+  };
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
@@ -341,6 +433,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage() {
   const context = useContext(LanguageContext);
-  if (!context) throw new Error('LanguageProvider is missing');
+
+  if (!context) {
+    throw new Error('LanguageProvider is missing');
+  }
+
   return context;
 }

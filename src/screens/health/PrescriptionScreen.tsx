@@ -1,145 +1,487 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
   FlatList,
   View,
   Text,
   TouchableOpacity,
+  TextInput,
   StyleSheet,
+  Alert,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface PrescriptionItem {
   id: string;
-  medicine: string;
+  medicineKey: 'medicineAdapalene' | 'medicinePanthenol';
   doctor: string;
-  instructions: string;
-  duration: string;
-  refillRequested?: boolean;
+  instructionsKey: 'adapaleneInstructions' | 'panthenolInstructions';
+  durationKey: 'days30' | 'days45';
+  refillRequested: boolean;
 }
 
 const INITIAL_PRESCRIPTIONS: PrescriptionItem[] = [
   {
     id: '1',
-    medicine: 'Adapalene 0.1% Topical Gel',
+    medicineKey: 'medicineAdapalene',
     doctor: 'Dr. Olivia Turner, M.D.',
-    instructions: 'Apply a thin layer to clean, dry skin once daily in the evening.',
-    duration: '30 days',
+    instructionsKey: 'adapaleneInstructions',
+    durationKey: 'days30',
+    refillRequested: false,
   },
   {
     id: '2',
-    medicine: 'Panthenol Soothing Emulsion',
+    medicineKey: 'medicinePanthenol',
     doctor: 'Dr. Olivia Turner, M.D.',
-    instructions: 'Apply morning and night after cleansing to support skin barrier.',
-    duration: '45 days',
+    instructionsKey: 'panthenolInstructions',
+    durationKey: 'days45',
+    refillRequested: false,
   },
 ];
 
 export default function PrescriptionScreen({ navigation }: any) {
-  const [items, setItems] = useState<PrescriptionItem[]>(INITIAL_PRESCRIPTIONS);
+  const { t, language } = useLanguage();
+
+  const [items, setItems] = useState<PrescriptionItem[]>(
+    INITIAL_PRESCRIPTIONS
+  );
+  const [search, setSearch] = useState('');
+  const [showAll, setShowAll] = useState(false);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const medicineName = t(item.medicineKey).toLowerCase();
+      const matchesSearch = medicineName.includes(search.toLowerCase());
+      const matchesStatus = showAll || !item.refillRequested;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [items, search, showAll, language]);
 
   const handleRequestRefill = (id: string) => {
+    const selected = items.find((item) => item.id === id);
+
+    if (!selected || selected.refillRequested) return;
+
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, refillRequested: true } : item
+        item.id === id
+          ? { ...item, refillRequested: true }
+          : item
       )
     );
+
+    Alert.alert(
+      t('refillSuccessTitle'),
+      t('refillSuccessMessage')
+    );
   };
+
+  const renderPrescription = ({ item }: { item: PrescriptionItem }) => (
+    <View style={styles.card}>
+      <View style={styles.cardTop}>
+        <View style={styles.medicineIcon}>
+          <Ionicons name="medical-outline" size={25} color="#2864E8" />
+        </View>
+
+        <View style={styles.medicineInfo}>
+          <Text style={styles.medicineName}>
+            {t(item.medicineKey)}
+          </Text>
+
+          <Text style={styles.doctor}>
+            {t('prescribedBy')}: {item.doctor}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.divider} />
+
+      <View style={styles.infoRow}>
+        <Ionicons name="time-outline" size={18} color="#3978F6" />
+
+        <View style={styles.infoContent}>
+          <Text style={styles.infoLabel}>
+            {t('treatmentDuration')}
+          </Text>
+
+          <Text style={styles.infoValue}>
+            {t(item.durationKey)}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.infoRow}>
+        <Ionicons
+          name="document-text-outline"
+          size={18}
+          color="#3978F6"
+        />
+
+        <View style={styles.infoContent}>
+          <Text style={styles.infoLabel}>
+            {t('instructions')}
+          </Text>
+
+          <Text style={styles.instructions}>
+            {t(item.instructionsKey)}
+          </Text>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        activeOpacity={0.8}
+        disabled={item.refillRequested}
+        style={[
+          styles.refillButton,
+          item.refillRequested && styles.refillButtonDone,
+        ]}
+        onPress={() => handleRequestRefill(item.id)}
+      >
+        <Ionicons
+          name={
+            item.refillRequested
+              ? 'checkmark-circle'
+              : 'refresh-outline'
+          }
+          size={18}
+          color={item.refillRequested ? '#16865B' : '#FFFFFF'}
+        />
+
+        <Text
+          style={[
+            styles.refillButtonText,
+            item.refillRequested && styles.refillButtonTextDone,
+          ]}
+        >
+          {item.refillRequested
+            ? t('refillRequested')
+            : t('requestRefill')}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation?.goBack?.()}>
-          <Text style={styles.backBtn}>{'<'}</Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation?.goBack?.()}
+        >
+          <Ionicons name="arrow-back" size={23} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={styles.title}>Prescriptions</Text>
-        <View style={{ width: 20 }} />
+
+        <View style={styles.headerText}>
+          <Text style={styles.title}>
+            {t('prescriptionsTitle')}
+          </Text>
+
+          <Text style={styles.subtitle}>
+            {t('prescriptionsSubtitle')}
+          </Text>
+        </View>
       </View>
 
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <View style={styles.topRow}>
-              <Text style={styles.medTitle}>{item.medicine}</Text>
-              <View style={styles.durationTag}>
-                <Text style={styles.durationText}>{item.duration}</Text>
-              </View>
-            </View>
+      <View style={styles.content}>
+        <View style={styles.searchBox}>
+          <Ionicons
+            name="search-outline"
+            size={20}
+            color="#8A98AD"
+          />
 
-            <Text style={styles.doctorText}>{item.doctor}</Text>
-            <Text style={styles.instructionsText}>{item.instructions}</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder={t('searchMedicine')}
+            placeholderTextColor="#9AA6B8"
+            value={search}
+            onChangeText={setSearch}
+          />
 
-            <TouchableOpacity
-              style={[
-                styles.refillBtn,
-                item.refillRequested && styles.refillBtnDone,
-              ]}
-              onPress={() => handleRequestRefill(item.id)}
-            >
-              <Text
-                style={[
-                  styles.refillBtnText,
-                  item.refillRequested && styles.refillBtnTextDone,
-                ]}
-              >
-                {item.refillRequested ? 'Refill Requested' : 'Request Refill'}
-              </Text>
+          {search.length > 0 && (
+            <TouchableOpacity onPress={() => setSearch('')}>
+              <Ionicons
+                name="close-circle"
+                size={19}
+                color="#8A98AD"
+              />
             </TouchableOpacity>
-          </View>
-        )}
-      />
+          )}
+        </View>
+
+        <View style={styles.filterRow}>
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              !showAll && styles.filterActive,
+            ]}
+            onPress={() => setShowAll(false)}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                !showAll && styles.filterTextActive,
+              ]}
+            >
+              {t('active')}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              showAll && styles.filterActive,
+            ]}
+            onPress={() => setShowAll(true)}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                showAll && styles.filterTextActive,
+              ]}
+            >
+              {t('allPrescriptions')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <FlatList
+          data={filteredItems}
+          keyExtractor={(item) => item.id}
+          renderItem={renderPrescription}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.list}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Ionicons
+                name="file-tray-outline"
+                size={42}
+                color="#9AAAC0"
+              />
+
+              <Text style={styles.emptyText}>
+                {search
+                  ? t('noSearchResults')
+                  : t('noPrescriptions')}
+              </Text>
+            </View>
+          }
+          ListFooterComponent={
+            <View style={styles.notice}>
+              <Ionicons
+                name="information-circle-outline"
+                size={22}
+                color="#3978F6"
+              />
+
+              <Text style={styles.noticeText}>
+                {t('prescriptionNotice')}
+              </Text>
+            </View>
+          }
+        />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
+  container: {
+    flex: 1,
+    backgroundColor: '#F4F7FC',
+  },
   header: {
+    backgroundColor: '#2463D9',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    paddingBottom: 23,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
-  backBtn: { fontSize: 20, fontWeight: '700', color: '#2260FF' },
-  title: { fontSize: 18, fontWeight: '700', color: '#2260FF' },
-  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
-  card: {
-    backgroundColor: '#EEF2FF',
-    borderRadius: 18,
-    padding: 14,
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF25',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  topRow: {
+  headerText: {
+    flex: 1,
+    marginLeft: 13,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: '#DCE8FF',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 17,
+    paddingTop: 17,
+  },
+  searchBox: {
+    height: 48,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 8,
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    gap: 9,
+    borderWidth: 1,
+    borderColor: '#E8EDF5',
   },
-  medTitle: { flex: 1, fontSize: 14.5, fontWeight: '700', color: '#1F2937' },
-  durationTag: {
-    backgroundColor: '#CAD6FF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 10,
+  searchInput: {
+    flex: 1,
+    color: '#26364D',
+    fontSize: 13,
   },
-  durationText: { fontSize: 11, fontWeight: '700', color: '#2260FF' },
-  doctorText: { fontSize: 12, fontWeight: '600', color: '#2260FF', marginTop: 4 },
-  instructionsText: {
-    fontSize: 12.5,
-    color: '#374151',
-    lineHeight: 18,
-    marginTop: 8,
+  filterRow: {
+    flexDirection: 'row',
+    marginTop: 15,
+    marginBottom: 14,
+    gap: 9,
   },
-  refillBtn: {
-    marginTop: 12,
-    backgroundColor: '#2260FF',
+  filterButton: {
+    paddingHorizontal: 17,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  filterActive: {
+    backgroundColor: '#2463D9',
+  },
+  filterText: {
+    color: '#64748B',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  filterTextActive: {
+    color: '#FFFFFF',
+  },
+  list: {
+    paddingBottom: 28,
+    gap: 13,
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E9EEF6',
+  },
+  cardTop: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
-  refillBtnDone: { backgroundColor: '#CAD6FF' },
-  refillBtnText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '700' },
-  refillBtnTextDone: { color: '#2260FF' },
+  medicineIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: '#EAF1FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  medicineInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  medicineName: {
+    color: '#24334D',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  doctor: {
+    color: '#3978F6',
+    fontSize: 11,
+    marginTop: 5,
+    fontWeight: '600',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#EDF1F7',
+    marginVertical: 15,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 13,
+    gap: 10,
+  },
+  infoContent: {
+    flex: 1,
+  },
+  infoLabel: {
+    color: '#8290A5',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  infoValue: {
+    color: '#34445D',
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 3,
+  },
+  instructions: {
+    color: '#475569',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 4,
+  },
+  refillButton: {
+    backgroundColor: '#2463D9',
+    borderRadius: 12,
+    minHeight: 43,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 5,
+  },
+  refillButtonDone: {
+    backgroundColor: '#E5F6EE',
+  },
+  refillButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  refillButtonTextDone: {
+    color: '#16865B',
+  },
+  empty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 45,
+    gap: 12,
+  },
+  emptyText: {
+    color: '#8290A5',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  notice: {
+    backgroundColor: '#EAF1FF',
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 5,
+  },
+  noticeText: {
+    flex: 1,
+    color: '#536A91',
+    fontSize: 11,
+    lineHeight: 17,
+  },
 });

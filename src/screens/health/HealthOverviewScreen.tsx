@@ -30,6 +30,7 @@ const sections = [
       { title: 'treatment' as const, screen: 'Treatment' },
       { title: 'medicationTracker' as const, screen: 'MedicationTracker' },
       { title: 'vaccination' as const, screen: 'Vaccination' },
+      { title: 'prescription' as const, screen: 'Prescription' },
     ],
   },
   {
@@ -42,6 +43,7 @@ const sections = [
       { title: 'testResults' as const, screen: 'TestResults' },
       { title: 'medicalDocuments' as const, screen: 'MedicalDocuments' },
       { title: 'allergy' as const, screen: 'Allergy' },
+      { title: 'labResults' as const, screen: 'LabResults' },
     ],
   },
   {
@@ -57,6 +59,7 @@ const sections = [
       { title: 'weightTracker' as const, screen: 'WeightTracker' },
       { title: 'healthGoals' as const, screen: 'HealthGoals' },
       { title: 'healthCalendar' as const, screen: 'HealthCalendar' },
+      { title: 'wellnessTips' as const, screen: 'WellnessTips' },
     ],
   },
   {
@@ -68,6 +71,7 @@ const sections = [
       { title: 'hospitals' as const, screen: 'Hospital' },
       { title: 'pharmacies' as const, screen: 'Pharmacy' },
       { title: 'insurance' as const, screen: 'Insurance' },
+      { title: 'clinicLocations' as const, screen: 'ClinicLocations' },
     ],
   },
   {
