@@ -10,45 +10,37 @@ import {
   StyleSheet,
 } from 'react-native';
 
-interface UpcomingItem {
-  id: string;
-  doctor: string;
-  specialty: string;
-  schedule: string;
-}
-
-const UPCOMING_ITEMS: UpcomingItem[] = [
-  {
-    id: '1',
-    doctor: 'Dr. Olivia Turner, M.D.',
-    specialty: 'Dermato-Endocrinology',
-    schedule: 'Sunday, 12 June · 10:00 AM',
+const translations = {
+  en: {
+    noAppointments: 'You have no upcoming appointments.',
   },
-  {
-    id: '2',
-    doctor: 'Dr. Alexander Bennett, Ph.D.',
-    specialty: 'Dermato-Endocrinology',
-    schedule: 'Monday, 13 June · 02:30 PM',
+  ru: {
+    noAppointments: 'У вас пока нет предстоящих записей.',
   },
-  {
-    id: '3',
-    doctor: 'Dr. Sophia Martinez, Ph.D.',
-    specialty: 'Cosmetic Bioengineering',
-    schedule: 'Wednesday, 15 June · 11:00 AM',
+  kk: {
+    noAppointments: 'Сізде алдағы қабылдаулар жоқ.',
   },
-];
+};
 
 export default function UpcomingAppointmentScreen({ navigation }: any) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [appointments] = useAppointments();
-  const upcomingAppointments = appointments.filter(item => item.status === 'Upcoming');
+
+  const tr = translations[language] || translations.en;
+
+  const upcomingAppointments = appointments.filter(
+    item => item.status === 'Upcoming'
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation?.goBack?.()}>
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
+
         <Text style={styles.title}>{t('appointmentsTitle')}</Text>
+
         <View style={{ width: 20 }} />
       </View>
 
@@ -56,12 +48,14 @@ export default function UpcomingAppointmentScreen({ navigation }: any) {
         <TouchableOpacity style={styles.tabActive}>
           <Text style={styles.tabActiveText}>{t('upcoming')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={styles.tabInactive}
           onPress={() => navigation?.navigate?.('AllAppointment')}
         >
           <Text style={styles.tabInactiveText}>{t('completed')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={styles.tabInactive}
           onPress={() => navigation?.navigate?.('CancelledAppointment')}
@@ -72,8 +66,14 @@ export default function UpcomingAppointmentScreen({ navigation }: any) {
 
       <FlatList
         data={upcomingAppointments}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
+        keyExtractor={item => String(item.id)}
+        contentContainerStyle={[
+          styles.list,
+          upcomingAppointments.length === 0 && styles.emptyList,
+        ]}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>{tr.noAppointments}</Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.topRow}>
@@ -82,23 +82,33 @@ export default function UpcomingAppointmentScreen({ navigation }: any) {
                   {item.doctor.replace('Dr. ', '').slice(0, 2).toUpperCase()}
                 </Text>
               </View>
+
               <View style={styles.info}>
                 <Text style={styles.doctorName}>{item.doctor}</Text>
                 <Text style={styles.specialty}>{item.specialty}</Text>
-                <Text style={styles.scheduleText}>{item.date} · {item.time}</Text>
+                <Text style={styles.scheduleText}>
+                  {item.date} · {item.time}
+                </Text>
               </View>
             </View>
 
             <View style={styles.actionsRow}>
               <TouchableOpacity
                 style={styles.primaryBtn}
-                onPress={() => navigation?.navigate?.('Schedule', { appointment: item })}
+                onPress={() =>
+                  navigation?.navigate?.('Schedule', { appointment: item })
+                }
               >
                 <Text style={styles.primaryBtnText}>{t('reschedule')}</Text>
               </TouchableOpacity>
+
               <TouchableOpacity
                 style={styles.softBtn}
-                onPress={() => navigation?.navigate?.('CancelAppointment', { appointment: item })}
+                onPress={() =>
+                  navigation?.navigate?.('CancelAppointment', {
+                    appointment: item,
+                  })
+                }
               >
                 <Text style={styles.softBtnText}>{t('cancel')}</Text>
               </TouchableOpacity>
@@ -145,6 +155,16 @@ const styles = StyleSheet.create({
   },
   tabInactiveText: { color: '#2260FF', fontSize: 12, fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  emptyList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#667085',
+    fontSize: 14,
+    paddingHorizontal: 24,
+  },
   card: {
     backgroundColor: '#EEF2FF',
     borderRadius: 18,

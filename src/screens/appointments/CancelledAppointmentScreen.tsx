@@ -10,46 +10,73 @@ import {
   StyleSheet,
 } from 'react-native';
 
-interface CancelledItem {
-  id: string;
-  doctor: string;
-  specialty: string;
-}
-
-const CANCELLED_ITEMS: CancelledItem[] = [
-  {
-    id: '1',
-    doctor: 'Dr. Olivia Turner, M.D.',
-    specialty: 'Dermato-Endocrinology',
+const translations = {
+  en: {
+    reason: 'Reason:',
+    comment: 'Comment:',
+    notSpecified: 'Not specified',
+    noAppointments: 'You have no cancelled appointments.',
+    rescheduling: 'Rescheduling',
+    weather: 'Weather Conditions',
+    work: 'Unexpected Work',
+    other: 'Others',
   },
-  {
-    id: '2',
-    doctor: 'Dr. Alexander Bennett, Ph.D.',
-    specialty: 'Dermato-Endocrinology',
+  ru: {
+    reason: 'Причина:',
+    comment: 'Комментарий:',
+    notSpecified: 'Не указано',
+    noAppointments: 'У вас нет отменённых записей.',
+    rescheduling: 'Перенос записи',
+    weather: 'Погодные условия',
+    work: 'Неожиданная работа',
+    other: 'Другое',
   },
-  {
-    id: '3',
-    doctor: 'Dr. Sophia Martinez, Ph.D.',
-    specialty: 'Cosmetic Bioengineering',
+  kk: {
+    reason: 'Себебі:',
+    comment: 'Пікір:',
+    notSpecified: 'Көрсетілмеген',
+    noAppointments: 'Сізде бас тартылған қабылдаулар жоқ.',
+    rescheduling: 'Перенос жасау',
+    weather: 'Ауа райы жағдайлары',
+    work: 'Күтпеген жұмыс',
+    other: 'Басқа себеп',
   },
-  {
-    id: '4',
-    doctor: 'Dr. Michael Brooks, M.D.',
-    specialty: 'Dermato-Endocrinology',
-  },
-];
+};
 
 export default function CancelledAppointmentScreen({ navigation }: any) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [appointments] = useAppointments();
-  const cancelledAppointments = appointments.filter(item => item.status === 'Cancelled');
+
+  const tr = translations[language] || translations.en;
+
+  const cancelledAppointments = appointments.filter(
+    item => item.status === 'Cancelled'
+  );
+
+  const getReasonLabel = (reason?: string) => {
+    switch (reason) {
+      case 'Rescheduling':
+        return tr.rescheduling;
+      case 'Weather Conditions':
+        return tr.weather;
+      case 'Unexpected Work':
+        return tr.work;
+      case 'Others':
+        return tr.other;
+      default:
+        return reason || tr.notSpecified;
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation?.goBack?.()}>
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
+
         <Text style={styles.title}>{t('appointmentsTitle')}</Text>
+
         <View style={{ width: 20 }} />
       </View>
 
@@ -60,12 +87,14 @@ export default function CancelledAppointmentScreen({ navigation }: any) {
         >
           <Text style={styles.tabInactiveText}>{t('upcoming')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={styles.tabInactive}
           onPress={() => navigation?.navigate?.('AllAppointment')}
         >
           <Text style={styles.tabInactiveText}>{t('completed')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity style={styles.tabActive}>
           <Text style={styles.tabActiveText}>{t('cancelled')}</Text>
         </TouchableOpacity>
@@ -73,8 +102,14 @@ export default function CancelledAppointmentScreen({ navigation }: any) {
 
       <FlatList
         data={cancelledAppointments}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
+        keyExtractor={item => String(item.id)}
+        contentContainerStyle={[
+          styles.list,
+          cancelledAppointments.length === 0 && styles.emptyList,
+        ]}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>{tr.noAppointments}</Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.avatar}>
@@ -82,17 +117,31 @@ export default function CancelledAppointmentScreen({ navigation }: any) {
                 {item.doctor.replace('Dr. ', '').slice(0, 2).toUpperCase()}
               </Text>
             </View>
+
             <View style={styles.info}>
               <Text style={styles.doctorName}>{item.doctor}</Text>
+
               <Text style={styles.specialty}>{item.specialty}</Text>
-              <Text style={styles.cancelDetail}>📅 {item.date} · {item.time}</Text>
-              <Text style={styles.cancelDetail}>Себебі: {item.cancelReason || 'Көрсетілмеген'}</Text>
+
+              <Text style={styles.cancelDetail}>
+                📅 {item.date} · {item.time}
+              </Text>
+
+              <Text style={styles.cancelDetail}>
+                {tr.reason} {getReasonLabel(item.cancelReason)}
+              </Text>
+
               {item.cancelComment ? (
-                <Text style={styles.cancelDetail}>Пікір: {item.cancelComment}</Text>
+                <Text style={styles.cancelDetail}>
+                  {tr.comment} {item.cancelComment}
+                </Text>
               ) : null}
+
               <TouchableOpacity
                 style={styles.reviewBtn}
-                onPress={() => navigation?.navigate?.('Review', { doctor: item.doctor })}
+                onPress={() =>
+                  navigation?.navigate?.('Review', { doctor: item.doctor })
+                }
               >
                 <Text style={styles.reviewBtnText}>{t('addReview')}</Text>
               </TouchableOpacity>
@@ -139,6 +188,16 @@ const styles = StyleSheet.create({
   },
   tabInactiveText: { color: '#2260FF', fontSize: 12, fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  emptyList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#667085',
+    fontSize: 14,
+    paddingHorizontal: 24,
+  },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -14,14 +14,19 @@ import {
 
 type Step = "profile" | "datetime" | "summary";
 
-const DAYS = [
-  { day: "MON", date: "21" },
-  { day: "TUE", date: "22" },
-  { day: "WED", date: "23" },
-  { day: "THU", date: "24" },
-  { day: "FRI", date: "25" },
-  { day: "SAT", date: "26" },
-];
+const DAYS = [21, 22, 23, 24, 25, 26];
+
+const WEEKDAYS: Record<string, string[]> = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+  kk: ["Жексенбі", "Дүйсенбі", "Сейсенбі", "Сәрсенбі", "Бейсенбі", "Жұма", "Сенбі"],
+};
+
+const formatAppointmentDate = (day: number, language: string, month: string) => {
+  const weekdays = WEEKDAYS[language] || WEEKDAYS.en;
+  const weekday = weekdays[new Date(2026, 10, day).getDay()];
+  return `${weekday}, ${day} ${month} 2026`;
+};
 
 const TIME_SLOTS = [
   "9:00 AM",
@@ -43,7 +48,7 @@ const CALENDAR_DAYS = [
   8, 9, 10, 11, 12, 13, 14,
   15, 16, 17, 18, 19, 20, 21,
   22, 23, 24, 25, 26, 27, 28,
-  29, 30, 31,
+  29, 30,
 ];
 
 interface Props {
@@ -52,12 +57,30 @@ interface Props {
 }
 
 export default function ScheduleScreen({ navigation, onBack, route }: Props & { route?: any }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [step, setStep] = useState<Step>("profile");
   const [appointments, setAppointments] = useAppointments();
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(3); // THU 24
-  const [selectedTime, setSelectedTime] = useState<string>("10:00 AM");
-  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number>(24);
+
+  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number>(() => {
+    const dateText = route?.params?.appointment?.date || "";
+    const match = String(dateText).match(/\b(\d{1,2})\b/);
+    const day = Number(match?.[1]);
+    return day >= 1 && day <= 30 ? day : 24;
+  });
+
+  const [selectedTime, setSelectedTime] = useState<string>(
+    route?.params?.appointment?.time || "10:00 AM"
+  );
+
+  const stepLabels = {
+    en: { doctor: "Doctor", timeSlot: "Time Slot", appointment: "Appointment" },
+    ru: { doctor: "Врач", timeSlot: "Время", appointment: "Запись" },
+    kk: { doctor: "Дәрігер", timeSlot: "Уақыт", appointment: "Қабылдау" },
+  }[language] || {
+    doctor: "Doctor",
+    timeSlot: "Time Slot",
+    appointment: "Appointment",
+  };
   const [patientType, setPatientType] = useState<"Yourself" | "Another Person">("Yourself");
   const [age, setAge] = useState<string>("30+");
   const [gender, setGender] = useState<"Male" | "Female" | "Other">("Female");
@@ -68,7 +91,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
     if (existing?.id !== undefined) {
       setAppointments(previous => previous.map(item =>
         item.id === existing.id
-          ? { ...item, date: `${DAYS[selectedDayIndex].day}, ${DAYS[selectedDayIndex].date} November`, time: selectedTime, status: 'Upcoming' }
+          ? { ...item, date: formatAppointmentDate(selectedCalendarDay, language, t('november')), time: selectedTime, status: 'Upcoming' }
           : item
       ));
     } else {
@@ -76,7 +99,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
         id: Date.now(),
         doctor: 'Dr. Olivia Turner, M.D.',
         specialty: 'Dermato-Endocrinology',
-        date: `${DAYS[selectedDayIndex].day}, ${DAYS[selectedDayIndex].date} November`,
+        date: formatAppointmentDate(selectedCalendarDay, language, t('november')),
         time: selectedTime,
         status: 'Upcoming',
         initials: 'OT',
@@ -111,7 +134,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           onPress={() => setStep("profile")}
         >
           <Text style={[styles.stepTabText, step === "profile" && styles.stepTabTextActive]}>
-            Doctor
+            {stepLabels.doctor}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -119,7 +142,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           onPress={() => setStep("datetime")}
         >
           <Text style={[styles.stepTabText, step === "datetime" && styles.stepTabTextActive]}>
-            Time Slot
+            {stepLabels.timeSlot}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -127,7 +150,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           onPress={() => setStep("summary")}
         >
           <Text style={[styles.stepTabText, step === "summary" && styles.stepTabTextActive]}>
-            Appointment
+            {stepLabels.appointment}
           </Text>
         </TouchableOpacity>
       </View>
@@ -228,19 +251,23 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           </View>
 
           <View style={styles.daysStrip}>
-            {DAYS.map((item, idx) => {
-              const active = idx === selectedDayIndex;
+            {DAYS.map((dayNum) => {
+              const active = dayNum === selectedCalendarDay;
+              const weekday = (WEEKDAYS[language] || WEEKDAYS.en)[
+                new Date(2026, 10, dayNum).getDay()
+              ];
+
               return (
                 <TouchableOpacity
-                  key={item.date}
+                  key={dayNum}
                   style={[styles.dayPill, active && styles.dayPillActive]}
-                  onPress={() => setSelectedDayIndex(idx)}
+                  onPress={() => setSelectedCalendarDay(dayNum)}
                 >
                   <Text style={[styles.dayDateText, active && styles.whiteText]}>
-                    {item.date}
+                    {dayNum}
                   </Text>
                   <Text style={[styles.dayNameText, active && styles.whiteText]}>
-                    {t(item.day.toLowerCase() as any)}
+                    {weekday.slice(0, 3)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -356,7 +383,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>{t('dateTime')}</Text>
             <Text style={styles.summaryValue}>
-              {t(DAYS[selectedDayIndex].day.toLowerCase() as any)}, {DAYS[selectedDayIndex].date} {t('november')} · {selectedTime}
+              {formatAppointmentDate(selectedCalendarDay, language, t('november'))} · {selectedTime}
             </Text>
           </View>
 
@@ -373,7 +400,7 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
           <Text style={styles.bodyCopy}>
             {problemText.trim()
               ? problemText.trim()
-              : "{t('routineNotes')}"}
+              : t('routineNotes')}
           </Text>
 
           <TouchableOpacity

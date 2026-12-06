@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -77,14 +76,22 @@ export default function HomeScreen({ navigation }: any) {
   const tr = homeTranslations[language] || homeTranslations.en;
 
   const [appointments] = useAppointments();
-  const homeAppointment = appointments.find(
-    item => item.status === 'Upcoming'
-  );
 
   const [selectedDate, setSelectedDate] = useState('11');
   const [favorites, setFavorites] = useState<number[]>([1]);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('Home');
+
+  const getAppointmentDay = (date: string) => {
+    const match = date.match(/\b(\d{1,2})\b/);
+    return match ? String(Number(match[1])) : '';
+  };
+
+  const homeAppointments = appointments.filter(
+    item =>
+      item.status === 'Upcoming' &&
+      getAppointmentDay(item.date) === selectedDate
+  );
 
   const toggleFavorite = (id: number) => {
     setFavorites(previous =>
@@ -282,37 +289,42 @@ export default function HomeScreen({ navigation }: any) {
               </Text>
             </View>
 
-            <View style={styles.timeLine}>
-              <Text style={styles.time}>10 AM</Text>
+            {homeAppointments.length > 0 ? (
+              homeAppointments.map(appointment => (
+                <View style={styles.timeLine} key={appointment.id}>
+                  <Text style={styles.time}>{appointment.time}</Text>
 
-              {homeAppointment ? (
-                <AppointmentCard
-                  item={homeAppointment}
-                  onDetails={() =>
-                    navigation.navigate('UpcomingAppointment')
-                  }
-                  onCancel={() =>
-                    navigation.navigate('CancelAppointment', {
-                      appointment: homeAppointment,
-                    })
-                  }
-                  onReview={() =>
-                    navigation.navigate('Review', {
-                      doctor: homeAppointment.doctor,
-                    })
-                  }
-                  onRebook={() =>
-                    navigation.navigate('Schedule', {
-                      appointment: homeAppointment,
-                    })
-                  }
-                />
-              ) : (
+                  <AppointmentCard
+                    item={appointment}
+                    onDetails={() =>
+                      navigation.navigate('UpcomingAppointment')
+                    }
+                    onCancel={() =>
+                      navigation.navigate('CancelAppointment', {
+                        appointment,
+                      })
+                    }
+                    onReview={() =>
+                      navigation.navigate('Review', {
+                        doctor: appointment.doctor,
+                      })
+                    }
+                    onRebook={() =>
+                      navigation.navigate('Schedule', {
+                        appointment,
+                      })
+                    }
+                  />
+                </View>
+              ))
+            ) : (
+              <View style={styles.timeLine}>
+                <Text style={styles.time}>10 AM</Text>
                 <Text style={{ color: '#777', padding: 16 }}>
                   {tr.noAppointments}
                 </Text>
-              )}
-            </View>
+              </View>
+            )}
 
             <View style={styles.timeRow}>
               <Text style={styles.time}>11 AM</Text>

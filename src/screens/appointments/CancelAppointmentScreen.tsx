@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { usePersistentState } from '../../hooks/usePersistentState';
 import { useAppointments } from '../../hooks/useAppointments';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -10,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from 'react-native';
 
 const REASONS = [
@@ -19,22 +19,56 @@ const REASONS = [
   'Others',
 ];
 
+const translations = {
+  en: {
+    reasons: ['Rescheduling', 'Weather Conditions', 'Unexpected Work', 'Others'],
+    noAppointment: 'Appointment not found.',
+    selectReason: 'Please select a cancellation reason.',
+  },
+  ru: {
+    reasons: ['Перенос записи', 'Погодные условия', 'Неожиданная работа', 'Другое'],
+    noAppointment: 'Запись не найдена.',
+    selectReason: 'Пожалуйста, выберите причину отмены.',
+  },
+  kk: {
+    reasons: ['Перенос жасау', 'Ауа райы жағдайлары', 'Күтпеген жұмыс', 'Басқа себеп'],
+    noAppointment: 'Қабылдау жазбасы табылмады.',
+    selectReason: 'Бас тарту себебін таңдаңыз.',
+  },
+};
+
 export default function CancelAppointmentScreen({ navigation, route }: any) {
-  const { t } = useLanguage();
-  const [selectedReason, setSelectedReason] = usePersistentState<string>('cancelReason', 'Rescheduling');
-  const [comment, setComment] = usePersistentState<string>('cancelComment', '');
+  const { t, language } = useLanguage();
+  const [comment, setComment] = useState('');
+  const [selectedReason, setSelectedReason] = useState(REASONS[0]);
   const [appointments, setAppointments] = useAppointments();
 
+  const tr = translations[language] || translations.en;
+  const selectedAppointment = route?.params?.appointment;
+
   const handleConfirmCancel = () => {
-    const selectedAppointment = route?.params?.appointment;
-    const targetId = selectedAppointment?.id ?? appointments.find(item => item.status === 'Upcoming')?.id;
+    const targetId =
+      selectedAppointment?.id ??
+      appointments.find(item => item.status === 'Upcoming')?.id;
+
     if (targetId === undefined) {
-      navigation?.goBack?.();
+      Alert.alert(tr.noAppointment);
       return;
     }
-    setAppointments(previous => previous.map(item =>
-      item.id === targetId ? { ...item, status: 'Cancelled', cancelReason: selectedReason, cancelComment: comment } : item
-    ));
+
+    setAppointments(previous =>
+      previous.map(item =>
+        item.id === targetId
+          ? {
+              ...item,
+              status: 'Cancelled',
+              cancelReason: selectedReason,
+              cancelComment: comment.trim(),
+            }
+          : item
+      )
+    );
+
     navigation?.navigate?.('CancelledAppointment');
   };
 
@@ -45,21 +79,18 @@ export default function CancelAppointmentScreen({ navigation, route }: any) {
           <TouchableOpacity onPress={() => navigation?.goBack?.()}>
             <Text style={styles.backBtn}>{'<'}</Text>
           </TouchableOpacity>
+
           <Text style={styles.title}>{t('cancelAppointment')}</Text>
+
           <View style={{ width: 20 }} />
         </View>
 
-        <Text style={styles.hint}>
-          {t('cancelHint')}
-        </Text>
+        <Text style={styles.hint}>{t('cancelHint')}</Text>
 
         <View style={styles.reasonsList}>
-          {REASONS.map((reason) => {
-            const reasonLabel =
-              reason === 'Rescheduling' ? t('rescheduling') :
-              reason === 'Weather Conditions' ? t('weatherConditions') :
-              reason === 'Unexpected Work' ? t('unexpectedWork') : t('otherReason');
+          {REASONS.map((reason, index) => {
             const active = selectedReason === reason;
+
             return (
               <TouchableOpacity
                 key={reason}
@@ -69,13 +100,17 @@ export default function CancelAppointmentScreen({ navigation, route }: any) {
                 <View style={[styles.radioOuter, active && styles.radioOuterActive]}>
                   {active && <View style={styles.radioInner} />}
                 </View>
-                <Text style={styles.reasonLabel}>{reasonLabel}</Text>
+
+                <Text style={styles.reasonLabel}>
+                  {tr.reasons[index]}
+                </Text>
               </TouchableOpacity>
             );
           })}
         </View>
 
         <Text style={styles.fieldLabel}>{t('enterReason')}</Text>
+
         <TextInput
           style={styles.inputBox}
           placeholder={t('commentPlaceholder')}
@@ -85,7 +120,10 @@ export default function CancelAppointmentScreen({ navigation, route }: any) {
           onChangeText={setComment}
         />
 
-        <TouchableOpacity style={styles.submitBtn} onPress={handleConfirmCancel}>
+        <TouchableOpacity
+          style={styles.submitBtn}
+          onPress={handleConfirmCancel}
+        >
           <Text style={styles.submitBtnText}>{t('confirmCancel')}</Text>
         </TouchableOpacity>
       </ScrollView>

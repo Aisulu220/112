@@ -10,51 +10,43 @@ import {
   StyleSheet,
 } from 'react-native';
 
-interface CompletedItem {
-  id: string;
-  doctor: string;
-  specialty: string;
-  rating: string;
-}
-
-const COMPLETED_ITEMS: CompletedItem[] = [
-  {
-    id: '1',
-    doctor: 'Dr. Olivia Turner, M.D.',
-    specialty: 'Dermato-Endocrinology',
-    rating: '5',
+const translations = {
+  en: {
+    noAppointments: 'You have no completed appointments yet.',
+    date: 'Date',
+    time: 'Time',
   },
-  {
-    id: '2',
-    doctor: 'Dr. Alexander Bennett, Ph.D.',
-    specialty: 'Dermato-Endocrinology',
-    rating: '4.5',
+  ru: {
+    noAppointments: 'У вас пока нет завершённых приёмов.',
+    date: 'Дата',
+    time: 'Время',
   },
-  {
-    id: '3',
-    doctor: 'Dr. Sophia Martinez, Ph.D.',
-    specialty: 'Cosmetic Bioengineering',
-    rating: '5',
+  kk: {
+    noAppointments: 'Әзірге аяқталған қабылдауларыңыз жоқ.',
+    date: 'Күні',
+    time: 'Уақыты',
   },
-  {
-    id: '4',
-    doctor: 'Dr. Michael Brooks, M.D.',
-    specialty: 'Dermato-Endocrinology',
-    rating: '4',
-  },
-];
+};
 
 export default function AllAppointmentScreen({ navigation }: any) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [appointments] = useAppointments();
-  const completedAppointments = appointments.filter(item => item.status === 'Complete');
+
+  const completedAppointments = appointments.filter(
+    item => item.status === 'Complete'
+  );
+
+  const tr = translations[language] || translations.en;
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation?.goBack?.()}>
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
+
         <Text style={styles.title}>{t('appointmentsTitle')}</Text>
+
         <View style={{ width: 20 }} />
       </View>
 
@@ -65,9 +57,11 @@ export default function AllAppointmentScreen({ navigation }: any) {
         >
           <Text style={styles.tabInactiveText}>{t('upcoming')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity style={styles.tabActive}>
           <Text style={styles.tabActiveText}>{t('completed')}</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={styles.tabInactive}
           onPress={() => navigation?.navigate?.('CancelledAppointment')}
@@ -78,8 +72,14 @@ export default function AllAppointmentScreen({ navigation }: any) {
 
       <FlatList
         data={completedAppointments}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
+        keyExtractor={item => String(item.id)}
+        contentContainerStyle={[
+          styles.list,
+          completedAppointments.length === 0 && styles.emptyList,
+        ]}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>{tr.noAppointments}</Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.topRow}>
@@ -88,11 +88,19 @@ export default function AllAppointmentScreen({ navigation }: any) {
                   {item.doctor.replace('Dr. ', '').slice(0, 2).toUpperCase()}
                 </Text>
               </View>
+
               <View style={styles.info}>
                 <Text style={styles.doctorName}>{item.doctor}</Text>
                 <Text style={styles.specialty}>{item.specialty}</Text>
+
+                <Text style={styles.scheduleText}>
+                  {item.date} · {item.time}
+                </Text>
+
                 <View style={styles.ratingBadge}>
-                  <Text style={styles.ratingText}>★ 5</Text>
+                  <Text style={styles.ratingText}>
+                    {t('completed')}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -100,13 +108,18 @@ export default function AllAppointmentScreen({ navigation }: any) {
             <View style={styles.actionsRow}>
               <TouchableOpacity
                 style={styles.softBtn}
-                onPress={() => navigation?.navigate?.('Schedule', { appointment: item })}
+                onPress={() =>
+                  navigation?.navigate?.('Schedule', { appointment: item })
+                }
               >
                 <Text style={styles.softBtnText}>{t('reBook')}</Text>
               </TouchableOpacity>
+
               <TouchableOpacity
                 style={styles.primaryBtn}
-                onPress={() => navigation?.navigate?.('Review', { doctor: item.doctor })}
+                onPress={() =>
+                  navigation?.navigate?.('Review', { doctor: item.doctor })
+                }
               >
                 <Text style={styles.primaryBtnText}>{t('addReview')}</Text>
               </TouchableOpacity>
@@ -153,6 +166,16 @@ const styles = StyleSheet.create({
   },
   tabInactiveText: { color: '#2260FF', fontSize: 12, fontWeight: '600' },
   list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  emptyList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#667085',
+    fontSize: 14,
+    paddingHorizontal: 24,
+  },
   card: {
     backgroundColor: '#EEF2FF',
     borderRadius: 18,
@@ -171,6 +194,7 @@ const styles = StyleSheet.create({
   info: { flex: 1 },
   doctorName: { fontSize: 14, fontWeight: '700', color: '#2260FF' },
   specialty: { fontSize: 12, color: '#374151', marginTop: 2 },
+  scheduleText: { fontSize: 11, color: '#4B5563', marginTop: 4 },
   ratingBadge: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFFFFF',

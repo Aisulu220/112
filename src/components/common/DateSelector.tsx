@@ -7,15 +7,16 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const dates = [
-  { day: '9', name: 'ДҮЙ' },
-  { day: '10', name: 'СЕЙ' },
-  { day: '11', name: 'СӘР' },
-  { day: '12', name: 'БЕЙ' },
-  { day: '13', name: 'ЖҰМ' },
-  { day: '14', name: 'СЕН' },
-  { day: '15', name: 'ЖЕК' },
+  { day: '9', names: { kk: 'ДҮЙ', ru: 'ПН', en: 'MON' } },
+  { day: '10', names: { kk: 'СЕЙ', ru: 'ВТ', en: 'TUE' } },
+  { day: '11', names: { kk: 'СӘР', ru: 'СР', en: 'WED' } },
+  { day: '12', names: { kk: 'БЕЙ', ru: 'ЧТ', en: 'THU' } },
+  { day: '13', names: { kk: 'ЖҰМ', ru: 'ПТ', en: 'FRI' } },
+  { day: '14', names: { kk: 'СЕН', ru: 'СБ', en: 'SAT' } },
+  { day: '15', names: { kk: 'ЖЕК', ru: 'ВС', en: 'SUN' } },
 ];
 
 type Props = {
@@ -24,6 +25,8 @@ type Props = {
 };
 
 export default function DateSelector({ selectedDate, onSelect }: Props) {
+  const { language } = useLanguage();
+
   return (
     <ScrollView
       horizontal
@@ -40,6 +43,9 @@ export default function DateSelector({ selectedDate, onSelect }: Props) {
               activeOpacity={0.75}
               onPress={() => onSelect(date.day)}
               style={[styles.date, selected && styles.active]}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${date.day} ${date.names[language]}`}
             >
               {selected && (
                 <View style={styles.activeDot}>
@@ -52,7 +58,7 @@ export default function DateSelector({ selectedDate, onSelect }: Props) {
               </Text>
 
               <Text style={[styles.name, selected && styles.white]}>
-                {date.name}
+                {date.names[language]}
               </Text>
             </TouchableOpacity>
           );

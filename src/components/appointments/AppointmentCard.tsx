@@ -8,6 +8,7 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import { Appointment } from '../../types/appointment';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = {
   item?: Appointment;
@@ -17,6 +18,27 @@ type Props = {
   onReview?: (appointment: Appointment) => void;
 };
 
+const translations = {
+  kk: {
+    details: 'Толығырақ',
+    cancel: 'Болдырмау',
+    review: 'Пікір қалдыру',
+    rebook: 'Қайта жазылу',
+  },
+  ru: {
+    details: 'Подробнее',
+    cancel: 'Отменить',
+    review: 'Отзыв',
+    rebook: 'Записаться снова',
+  },
+  en: {
+    details: 'Details',
+    cancel: 'Cancel',
+    review: 'Review',
+    rebook: 'Re-book',
+  },
+};
+
 export default function AppointmentCard({
   item,
   onRebook,
@@ -24,6 +46,9 @@ export default function AppointmentCard({
   onCancel,
   onReview,
 }: Props) {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -58,28 +83,28 @@ export default function AppointmentCard({
           style={styles.button}
           onPress={() => item && onDetails?.(item)}
         >
-          <Text style={styles.buttonText}>Details</Text>
+          <Text style={styles.buttonText}>{t.details}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.button}
           onPress={() => item && onCancel?.(item)}
         >
-          <Text style={styles.buttonText}>Cancel</Text>
+          <Text style={styles.buttonText}>{t.cancel}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.button}
           onPress={() => item && onReview?.(item)}
         >
-          <Text style={styles.buttonText}>Review</Text>
+          <Text style={styles.buttonText}>{t.review}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.rebookButton}
           onPress={() => item && onRebook?.(item)}
         >
-          <Text style={styles.rebookText}>Re-book</Text>
+          <Text style={styles.rebookText}>{t.rebook}</Text>
         </TouchableOpacity>
       </View>
     </View>
