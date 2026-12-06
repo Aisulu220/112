@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -10,59 +9,100 @@ import {
   Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+
+type DiagnosisCategory = 'Respiratory' | 'Neurological' | 'Allergy';
+
+type Diagnosis = {
+  id: string;
+  titleKey: 'diagnosisCommonCold' | 'diagnosisMigraine' | 'diagnosisRhinitis';
+  descriptionKey: 'diagnosisColdShort' | 'diagnosisMigraineShort' | 'diagnosisRhinitisShort';
+  detailsKey: 'diagnosisColdDetails' | 'diagnosisMigraineDetails' | 'diagnosisRhinitisDetails';
+  date: string;
+  icon: 'thermometer-outline' | 'fitness-outline' | 'leaf-outline';
+  category: DiagnosisCategory;
+};
+
+const DIAGNOSES: Diagnosis[] = [
+  {
+    id: '1',
+    titleKey: 'diagnosisCommonCold',
+    descriptionKey: 'diagnosisColdShort',
+    detailsKey: 'diagnosisColdDetails',
+    date: 'November 20, 2026',
+    icon: 'thermometer-outline',
+    category: 'Respiratory',
+  },
+  {
+    id: '2',
+    titleKey: 'diagnosisMigraine',
+    descriptionKey: 'diagnosisMigraineShort',
+    detailsKey: 'diagnosisMigraineDetails',
+    date: 'November 18, 2026',
+    icon: 'fitness-outline',
+    category: 'Neurological',
+  },
+  {
+    id: '3',
+    titleKey: 'diagnosisRhinitis',
+    descriptionKey: 'diagnosisRhinitisShort',
+    detailsKey: 'diagnosisRhinitisDetails',
+    date: 'November 15, 2026',
+    icon: 'leaf-outline',
+    category: 'Allergy',
+  },
+];
+
+const FILTERS: {
+  value: 'All' | DiagnosisCategory;
+  labelKey:
+    | 'diagnosisFilterAll'
+    | 'diagnosisFilterRespiratory'
+    | 'diagnosisFilterNeurological'
+    | 'diagnosisFilterAllergy';
+}[] = [
+  { value: 'All', labelKey: 'diagnosisFilterAll' },
+  { value: 'Respiratory', labelKey: 'diagnosisFilterRespiratory' },
+  { value: 'Neurological', labelKey: 'diagnosisFilterNeurological' },
+  { value: 'Allergy', labelKey: 'diagnosisFilterAllergy' },
+];
 
 export default function DiagnosisScreen() {
+  const { t } = useLanguage();
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<any>(null);
-  const [filter, setFilter] = useState('All');
+  const [selected, setSelected] = useState<Diagnosis | null>(null);
+  const [filter, setFilter] = useState<'All' | DiagnosisCategory>('All');
 
-  const diagnoses = [
-    {
-      title: 'Common Cold',
-      description: 'A mild viral infection',
-      date: 'November 20, 2026',
-      icon: 'thermometer-outline' as const,
-      category: 'Respiratory',
-      details: 'A common viral infection that affects the nose and throat. Common symptoms include a runny nose, sneezing and sore throat.',
-    },
-    {
-      title: 'Migraine',
-      description: 'Recurring headache condition',
-      date: 'November 18, 2026',
-      icon: 'fitness-outline' as const,
-      category: 'Neurological',
-      details: 'A condition that can cause recurring headaches, sometimes with nausea and sensitivity to light.',
-    },
-    {
-      title: 'Allergic Rhinitis',
-      description: 'Allergic reaction affecting the nose',
-      date: 'November 15, 2026',
-      icon: 'leaf-outline' as const,
-      category: 'Allergy',
-      details: 'An allergic reaction that can cause sneezing, nasal congestion and an itchy nose.',
-    },
-  ];
+  const filtered = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
 
-  const filtered = diagnoses.filter(item => {
-    const matchesSearch = item.title.toLowerCase().includes(search.toLowerCase());
-    const matchesFilter = filter === 'All' || item.category === filter;
-    return matchesSearch && matchesFilter;
-  });
+    return DIAGNOSES.filter((item) => {
+      const title = t(item.titleKey).toLocaleLowerCase();
+      const description = t(item.descriptionKey).toLocaleLowerCase();
+
+      const matchesSearch =
+        !query || title.includes(query) || description.includes(query);
+
+      const matchesFilter = filter === 'All' || item.category === filter;
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [search, filter, t]);
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>My Diagnosis</Text>
+        <Text style={styles.subtitle}>{t('diagnosisListSubtitle')}</Text>
+        <Text style={styles.title}>{t('diagnosisListTitle')}</Text>
         <Text style={styles.description}>
-          View and manage your diagnosis records
+          {t('diagnosisListDescription')}
         </Text>
 
         <View style={styles.headerStats}>
           <Ionicons name="document-text-outline" size={27} color="#FFFFFF" />
-          <View style={{ marginLeft: 12 }}>
-            <Text style={styles.statNumber}>{diagnoses.length}</Text>
-            <Text style={styles.statLabel}>Total diagnosis records</Text>
+          <View style={styles.statInfo}>
+            <Text style={styles.statNumber}>{DIAGNOSES.length}</Text>
+            <Text style={styles.statLabel}>{t('diagnosisTotal')}</Text>
           </View>
         </View>
       </View>
@@ -72,65 +112,91 @@ export default function DiagnosisScreen() {
           <Ionicons name="search-outline" size={21} color="#269B78" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search diagnosis..."
+            placeholder={t('diagnosisSearch')}
             placeholderTextColor="#999"
             value={search}
             onChangeText={setSearch}
+            returnKeyType="search"
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
               <Ionicons name="close-circle" size={20} color="#999" />
             </TouchableOpacity>
           )}
         </View>
 
-        <Text style={styles.heading}>Diagnosis History</Text>
+        <Text style={styles.heading}>{t('diagnosisHistory')}</Text>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filters}>
-          {['All', 'Respiratory', 'Neurological', 'Allergy'].map(item => (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filters}
+        >
+          {FILTERS.map((item) => (
             <TouchableOpacity
-              key={item}
-              style={[styles.filterButton, filter === item && styles.activeFilter]}
-              onPress={() => setFilter(item)}
+              key={item.value}
+              style={[
+                styles.filterButton,
+                filter === item.value && styles.activeFilter,
+              ]}
+              onPress={() => setFilter(item.value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === item.value }}
             >
-              <Text style={[styles.filterText, filter === item && styles.activeFilterText]}>
-                {item}
+              <Text
+                style={[
+                  styles.filterText,
+                  filter === item.value && styles.activeFilterText,
+                ]}
+              >
+                {t(item.labelKey)}
               </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        {filtered.length > 0 ? filtered.map((item, index) => (
-          <TouchableOpacity
-            style={styles.card}
-            key={index}
-            activeOpacity={0.75}
-            onPress={() => setSelected(item)}
-          >
-            <View style={styles.iconBox}>
-              <Ionicons name={item.icon} size={27} color="#269B78" />
-            </View>
+        {filtered.length > 0 ? (
+          filtered.map((item) => (
+            <TouchableOpacity
+              style={styles.card}
+              key={item.id}
+              activeOpacity={0.75}
+              onPress={() => setSelected(item)}
+              accessibilityRole="button"
+            >
+              <View style={styles.iconBox}>
+                <Ionicons name={item.icon} size={27} color="#269B78" />
+              </View>
 
-            <View style={styles.info}>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardDescription}>{item.description}</Text>
-              <Text style={styles.date}>{item.date}</Text>
-            </View>
+              <View style={styles.info}>
+                <Text style={styles.cardTitle}>{t(item.titleKey)}</Text>
+                <Text style={styles.cardDescription}>
+                  {t(item.descriptionKey)}
+                </Text>
+                <Text style={styles.date}>{item.date}</Text>
+              </View>
 
-            <Ionicons name="chevron-forward" size={20} color="#999" />
-          </TouchableOpacity>
-        )) : (
+              <Ionicons name="chevron-forward" size={20} color="#999" />
+            </TouchableOpacity>
+          ))
+        ) : (
           <View style={styles.empty}>
             <Ionicons name="search-outline" size={35} color="#269B78" />
-            <Text style={styles.emptyText}>No diagnosis found</Text>
+            <Text style={styles.emptyText}>{t('diagnosisNoResults')}</Text>
           </View>
         )}
 
         <View style={styles.note}>
-          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
-          <Text style={styles.noteText}>
-            These are sample diagnosis records for demonstration only. They are not medical diagnoses.
-          </Text>
+          <Ionicons
+            name="information-circle-outline"
+            size={22}
+            color="#269B78"
+          />
+          <Text style={styles.noteText}>{t('diagnosisSampleNotice')}</Text>
         </View>
       </View>
 
@@ -145,6 +211,7 @@ export default function DiagnosisScreen() {
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => setSelected(null)}
+              accessibilityRole="button"
             >
               <Ionicons name="close" size={25} color="#263B35" />
             </TouchableOpacity>
@@ -152,17 +219,38 @@ export default function DiagnosisScreen() {
             {selected && (
               <>
                 <View style={styles.modalIcon}>
-                  <Ionicons name={selected.icon} size={35} color="#269B78" />
+                  <Ionicons
+                    name={selected.icon}
+                    size={35}
+                    color="#269B78"
+                  />
                 </View>
-                <Text style={styles.modalTitle}>{selected.title}</Text>
-                <Text style={styles.modalCategory}>{selected.category}</Text>
-                <Text style={styles.modalDescription}>{selected.details}</Text>
-                <Text style={styles.modalDate}>Date: {selected.date}</Text>
+                <Text style={styles.modalTitle}>
+                  {t(selected.titleKey)}
+                </Text>
+                <Text style={styles.modalCategory}>
+                  {t(
+                    selected.category === 'Respiratory'
+                      ? 'diagnosisFilterRespiratory'
+                      : selected.category === 'Neurological'
+                        ? 'diagnosisFilterNeurological'
+                        : 'diagnosisFilterAllergy',
+                  )}
+                </Text>
+                <Text style={styles.modalDescription}>
+                  {t(selected.detailsKey)}
+                </Text>
+                <Text style={styles.modalDate}>
+                  {t('diagnosisRecordDate')}: {selected.date}
+                </Text>
                 <TouchableOpacity
                   style={styles.modalButton}
                   onPress={() => setSelected(null)}
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.modalButtonText}>Close</Text>
+                  <Text style={styles.modalButtonText}>
+                    {t('diagnosisClose')}
+                  </Text>
                 </TouchableOpacity>
               </>
             )}
@@ -193,6 +281,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     marginTop: 22,
   },
+  statInfo: { marginLeft: 12 },
   statNumber: { color: '#FFFFFF', fontSize: 22, fontWeight: 'bold' },
   statLabel: { color: '#E5F8EF', fontSize: 12, marginTop: 3 },
   content: { padding: 20 },
@@ -206,7 +295,12 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   searchInput: { flex: 1, marginLeft: 10, color: '#263B35' },
-  heading: { fontSize: 19, fontWeight: 'bold', color: '#263B35', marginBottom: 15 },
+  heading: {
+    fontSize: 19,
+    fontWeight: 'bold',
+    color: '#263B35',
+    marginBottom: 15,
+  },
   filters: { marginBottom: 18 },
   filterButton: {
     paddingHorizontal: 17,
@@ -273,9 +367,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 5,
   },
-  modalTitle: { fontSize: 22, fontWeight: 'bold', color: '#263B35', marginTop: 16 },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#263B35',
+    marginTop: 16,
+  },
   modalCategory: { color: '#269B78', marginTop: 6 },
-  modalDescription: { color: '#666', fontSize: 14, lineHeight: 22, marginTop: 18, textAlign: 'center' },
+  modalDescription: {
+    color: '#666',
+    fontSize: 14,
+    lineHeight: 22,
+    marginTop: 18,
+    textAlign: 'center',
+  },
   modalDate: { color: '#269B78', marginTop: 16 },
   modalButton: {
     backgroundColor: '#269B78',

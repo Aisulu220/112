@@ -1,6 +1,6 @@
-
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = {
   selected: string;
@@ -10,25 +10,22 @@ type Props = {
 const filters = ['A–Z', '⭐', '♥', '♀', '♂'];
 
 export default function DoctorFilter({ selected, onSelect }: Props) {
+  const { t } = useLanguage();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Sort By:</Text>
+      <Text style={styles.label}>{t('sortBy')}</Text>
 
       {filters.map((filter) => (
         <TouchableOpacity
           key={filter}
           onPress={() => onSelect(filter)}
-          style={[
-            styles.filter,
-            selected === filter && styles.active,
-          ]}
+          style={[styles.filter, selected === filter && styles.active]}
         >
-          <Text
-            style={[
-              styles.text,
-              selected === filter && styles.activeText,
-            ]}
-          >
+          <Text style={[
+            styles.text,
+            selected === filter && styles.activeText,
+          ]}>
             {filter}
           </Text>
         </TouchableOpacity>

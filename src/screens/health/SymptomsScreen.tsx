@@ -4,57 +4,58 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { useLanguage } from '../../context/LanguageContext';
+
+const symptoms = [
+  { id: 'headache', titleKey: 'symptomHeadacheTitle', descriptionKey: 'symptomHeadacheDescription', icon: 'medical-outline' as const },
+  { id: 'fever', titleKey: 'symptomFeverTitle', descriptionKey: 'symptomFeverDescription', icon: 'thermometer-outline' as const },
+  { id: 'cough', titleKey: 'symptomCoughTitle', descriptionKey: 'symptomCoughDescription', icon: 'fitness-outline' as const },
+  { id: 'fatigue', titleKey: 'symptomFatigueTitle', descriptionKey: 'symptomFatigueDescription', icon: 'bed-outline' as const },
+  { id: 'nausea', titleKey: 'symptomNauseaTitle', descriptionKey: 'symptomNauseaDescription', icon: 'sad-outline' as const },
+];
 
 export default function SymptomsScreen() {
-  const symptoms = [
-    { title: 'Headache', description: 'Pain in the head area', icon: 'medical-outline' as const },
-    { title: 'Fever', description: 'High body temperature', icon: 'thermometer-outline' as const },
-    { title: 'Cough', description: 'Frequent coughing', icon: 'fitness-outline' as const },
-    { title: 'Fatigue', description: 'Feeling tired or weak', icon: 'bed-outline' as const },
-    { title: 'Nausea', description: 'Feeling sick', icon: 'sad-outline' as const },
-  ];
+  const navigation = useNavigation<any>();
+  const { t } = useLanguage();
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>My Symptoms</Text>
-        <Text style={styles.description}>
-          Track and monitor your symptoms
-        </Text>
+        <Text style={styles.subtitle}>{t('symptomsEyebrow')}</Text>
+        <Text style={styles.title}>{t('symptomsTitle')}</Text>
+        <Text style={styles.description}>{t('symptomsSubtitle')}</Text>
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.heading}>Common Symptoms</Text>
+        <Text style={styles.heading}>{t('symptomsCommon')}</Text>
 
-        {symptoms.map((item, index) => (
-          <View style={styles.card} key={index}>
+        {symptoms.map((item) => (
+          <TouchableOpacity
+            style={styles.card}
+            key={item.id}
+            activeOpacity={0.75}
+            onPress={() => navigation.navigate('SymptomDetails', { symptomId: item.id })}
+          >
             <View style={styles.iconBox}>
               <Ionicons name={item.icon} size={27} color="#269B78" />
             </View>
 
             <View style={styles.info}>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardDescription}>
-                {item.description}
-              </Text>
+              <Text style={styles.cardTitle}>{t(item.titleKey as any)}</Text>
+              <Text style={styles.cardDescription}>{t(item.descriptionKey as any)}</Text>
             </View>
 
             <Ionicons name="chevron-forward" size={20} color="#999" />
-          </View>
+          </TouchableOpacity>
         ))}
 
         <View style={styles.note}>
-          <Ionicons
-            name="information-circle-outline"
-            size={22}
-            color="#269B78"
-          />
-          <Text style={styles.noteText}>
-            Select a symptom to learn more about it.
-          </Text>
+          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
+          <Text style={styles.noteText}>{t('symptomsTapHint')}</Text>
         </View>
       </View>
     </ScrollView>
@@ -62,10 +63,8 @@ export default function SymptomsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F4F9F7',
-  },
+  container: { flex: 1, backgroundColor: '#F4F9F7' },
+  contentContainer: { paddingBottom: 20 },
   header: {
     backgroundColor: '#269B78',
     padding: 25,
@@ -73,31 +72,11 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 25,
     borderBottomRightRadius: 25,
   },
-  subtitle: {
-    color: '#D5F5E8',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 27,
-    fontWeight: 'bold',
-    marginTop: 12,
-  },
-  description: {
-    color: '#E5F8EF',
-    marginTop: 8,
-    fontSize: 14,
-  },
-  content: {
-    padding: 20,
-  },
-  heading: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#263B35',
-    marginBottom: 18,
-  },
+  subtitle: { color: '#D5F5E8', fontSize: 12, fontWeight: 'bold' },
+  title: { color: '#FFFFFF', fontSize: 27, fontWeight: 'bold', marginTop: 12 },
+  description: { color: '#E5F8EF', marginTop: 8, fontSize: 14 },
+  content: { padding: 20 },
+  heading: { fontSize: 19, fontWeight: 'bold', color: '#263B35', marginBottom: 18 },
   card: {
     backgroundColor: '#FFFFFF',
     padding: 16,
@@ -115,20 +94,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  info: {
-    flex: 1,
-    marginLeft: 14,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#263B35',
-  },
-  cardDescription: {
-    fontSize: 12,
-    color: '#777777',
-    marginTop: 5,
-  },
+  info: { flex: 1, marginLeft: 14 },
+  cardTitle: { fontSize: 15, fontWeight: 'bold', color: '#263B35' },
+  cardDescription: { fontSize: 12, color: '#777777', marginTop: 5, flexShrink: 1 },
   note: {
     flexDirection: 'row',
     backgroundColor: '#E5F5EF',
@@ -138,9 +106,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  noteText: {
-    flex: 1,
-    color: '#47665B',
-    fontSize: 12,
-  },
+  noteText: { flex: 1, color: '#47665B', fontSize: 12 },
 });

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   View,
@@ -10,37 +9,76 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function HospitalDetailsScreen() {
-  const phone = '+7 727 000 00 00';
-  const address = 'Алматы қаласы';
+  const { t } = useLanguage();
+
+  const address = 'Almaty, Kazakhstan';
 
   const callHospital = () => {
-    Linking.openURL(`tel:${phone}`).catch(() =>
-      Alert.alert('Қате', 'Қоңырау шалу мүмкін болмады.')
+    Alert.alert(
+      t('hospitalDetailsSamplePhoneTitle'),
+      t('hospitalDetailsSamplePhoneMessage')
     );
   };
 
   const openMap = () => {
-    Linking.openURL(
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+    Linking.openURL(url).catch(() =>
+      Alert.alert(
+        t('hospitalDetailsErrorTitle'),
+        t('hospitalDetailsMapError')
+      )
     );
   };
 
   const details = [
-    { label: 'Мекеме атауы', value: 'Қалалық орталық аурухана', icon: 'business-outline' },
-    { label: 'Мекеме түрі', value: 'Көпсалалы аурухана', icon: 'medical-outline' },
-    { label: 'Мекенжайы', value: address, icon: 'location-outline' },
-    { label: 'Жұмыс уақыты', value: 'Тәулік бойы', icon: 'time-outline' },
-    { label: 'Байланыс нөмірі', value: phone, icon: 'call-outline' },
-    { label: 'Қызметтер', value: 'Терапия, диагностика, хирургия', icon: 'heart-outline' },
+    {
+      label: t('hospitalDetailsInstitution'),
+      value: t('hospitalDetailsName'),
+      icon: 'business-outline',
+    },
+    {
+      label: t('hospitalDetailsCategory'),
+      value: t('hospitalDetailsType'),
+      icon: 'medical-outline',
+    },
+    {
+      label: t('hospitalDetailsAddress'),
+      value: 'Almaty, Kazakhstan',
+      icon: 'location-outline',
+    },
+    {
+      label: t('hospitalDetailsHours'),
+      value: t('hospitalDetailsOpenAllDay'),
+      icon: 'time-outline',
+    },
+    {
+      label: t('hospitalDetailsPhone'),
+      value: '+7 727 000 00 00',
+      icon: 'call-outline',
+    },
+    {
+      label: t('hospitalDetailsServices'),
+      value: t('hospitalDetailsServicesValue'),
+      icon: 'heart-outline',
+    },
   ];
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Аурухана туралы</Text>
-        <Text style={styles.subtitle}>Медициналық мекеменің толық ақпараты</Text>
+        <Text style={styles.headerTitle}>
+          {t('hospitalDetailsTitle')}
+        </Text>
+        <Text style={styles.subtitle}>
+          {t('hospitalDetailsSubtitle')}
+        </Text>
       </View>
 
       <View style={styles.content}>
@@ -49,58 +87,92 @@ export default function HospitalDetailsScreen() {
             <Ionicons name="business" size={36} color="#FFFFFF" />
           </View>
 
-          <Text style={styles.hospitalName}>Қалалық орталық аурухана</Text>
+          <Text style={styles.hospitalName}>
+            {t('hospitalDetailsName')}
+          </Text>
 
           <View style={styles.ratingBox}>
             <Ionicons name="star" size={17} color="#E9A832" />
             <Text style={styles.rating}>4.8 / 5.0</Text>
           </View>
 
-          <Text style={styles.hospitalType}>Көпсалалы медициналық мекеме</Text>
+          <Text style={styles.ratingLabel}>
+            {t('hospitalDetailsRating')}
+          </Text>
+
+          <Text style={styles.hospitalType}>
+            {t('hospitalDetailsType')}
+          </Text>
 
           <View style={styles.status}>
             <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Тәулік бойы жұмыс істейді</Text>
+            <Text style={styles.statusText}>
+              {t('hospitalDetailsOpenAllDay')}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Негізгі ақпарат</Text>
+        <Text style={styles.sectionTitle}>
+          {t('hospitalDetailsMainInfo')}
+        </Text>
 
         <View style={styles.detailsCard}>
           {details.map((item, index) => (
             <View key={index}>
               <View style={styles.detailRow}>
                 <View style={styles.detailIcon}>
-                  <Ionicons name={item.icon as any} size={20} color="#269B78" />
+                  <Ionicons
+                    name={item.icon as any}
+                    size={20}
+                    color="#269B78"
+                  />
                 </View>
                 <View style={styles.detailText}>
                   <Text style={styles.label}>{item.label}</Text>
                   <Text style={styles.value}>{item.value}</Text>
                 </View>
               </View>
-              {index !== details.length - 1 && <View style={styles.divider} />}
+              {index !== details.length - 1 && (
+                <View style={styles.divider} />
+              )}
             </View>
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Байланыс</Text>
+        <Text style={styles.sectionTitle}>
+          {t('hospitalDetailsContact')}
+        </Text>
 
         <View style={styles.actionsCard}>
-          <Pressable style={styles.actionButton} onPress={callHospital}>
+          <Pressable
+            style={styles.actionButton}
+            onPress={callHospital}
+          >
             <Ionicons name="call" size={21} color="#FFFFFF" />
-            <Text style={styles.actionText}>Қоңырау шалу</Text>
+            <Text style={styles.actionText}>
+              {t('hospitalDetailsCall')}
+            </Text>
           </Pressable>
 
-          <Pressable style={styles.mapButton} onPress={openMap}>
+          <Pressable
+            style={styles.mapButton}
+            onPress={openMap}
+          >
             <Ionicons name="location" size={21} color="#269B78" />
-            <Text style={styles.mapText}>Картадан көру</Text>
+            <Text style={styles.mapText}>
+              {t('hospitalDetailsMap')}
+            </Text>
           </Pressable>
         </View>
 
         <View style={styles.infoCard}>
-          <Ionicons name="information-circle-outline" size={23} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={23}
+            color="#269B78"
+          />
           <Text style={styles.infoText}>
-            Бұл экрандағы атау, мекенжай, рейтинг және байланыс мәліметтері — үлгі деректер. Нақты ақпаратты ауруханадан тексеріңіз.
+            {t('hospitalDetailsSampleNotice')}
           </Text>
         </View>
       </View>
@@ -170,10 +242,16 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginLeft: 5,
   },
+  ratingLabel: {
+    color: '#8A9D95',
+    fontSize: 11,
+    marginTop: 5,
+  },
   hospitalType: {
     color: '#8A9D95',
     fontSize: 13,
     marginTop: 10,
+    textAlign: 'center',
   },
   status: {
     flexDirection: 'row',

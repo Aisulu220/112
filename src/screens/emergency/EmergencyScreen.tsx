@@ -5,6 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Linking,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -73,9 +75,12 @@ export default function EmergencyScreen() {
               <Text style={styles.description}>{item.description}</Text>
             </View>
 
-            <View style={styles.numberBox}>
+            <TouchableOpacity
+              style={styles.numberBox}
+              onPress={() => Linking.openURL('tel:' + item.number).catch(() => Alert.alert('Қате', 'Қоңырау шалу мүмкін болмады.'))}
+            >
               <Text style={styles.number}>{item.number}</Text>
-            </View>
+            </TouchableOpacity>
           </View>
         ))}
 

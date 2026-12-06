@@ -1,84 +1,130 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function PharmacyScreen() {
+  const { t } = useLanguage();
+  const [search, setSearch] = useState('');
+
   const pharmacies = [
     {
-      name: 'Орталық дәріхана',
-      address: 'Алматы қаласы',
+      id: '1',
+      name: 'pharmacyCentral',
       hours: '08:00 – 22:00',
-      distance: '0.8 км',
     },
     {
-      name: 'Денсаулық дәріханасы',
-      address: 'Алматы қаласы',
+      id: '2',
+      name: 'pharmacyHealth',
       hours: '09:00 – 23:00',
-      distance: '1.2 км',
     },
     {
-      name: 'Фарма плюс',
-      address: 'Алматы қаласы',
-      hours: 'Тәулік бойы',
-      distance: '2.0 км',
+      id: '3',
+      name: 'pharmacyPlus',
+      hours: '24h',
     },
   ];
 
+  const filteredPharmacies = pharmacies.filter((item) =>
+    t(item.name as any).toLowerCase().includes(search.trim().toLowerCase())
+  );
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Дәріханалар</Text>
-        <Text style={styles.subtitle}>
-          Дәріханалар мен олардың ақпараты
-        </Text>
+        <Text style={styles.headerTitle}>{t('pharmacyTitle')}</Text>
+        <Text style={styles.subtitle}>{t('pharmacySubtitle')}</Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.searchCard}>
           <Ionicons name="search-outline" size={22} color="#269B78" />
-          <Text style={styles.searchText}>Дәріхана іздеу</Text>
-          <Ionicons name="options-outline" size={22} color="#8A9D95" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder={t('pharmacySearch')}
+            placeholderTextColor="#8A9D95"
+            value={search}
+            onChangeText={setSearch}
+            accessibilityLabel={t('pharmacySearch')}
+          />
+          {search.length > 0 && (
+            <Ionicons
+              name="close-circle"
+              size={20}
+              color="#8A9D95"
+              onPress={() => setSearch('')}
+            />
+          )}
         </View>
 
-        <Text style={styles.sectionTitle}>Дәріханалар тізімі</Text>
+        <Text style={styles.sectionTitle}>
+          {t('pharmacyListTitle')}
+        </Text>
 
-        {pharmacies.map((item, index) => (
-          <View style={styles.card} key={index}>
-            <View style={styles.cardTop}>
-              <View style={styles.iconBox}>
-                <Ionicons name="medkit-outline" size={27} color="#269B78" />
+        {filteredPharmacies.length > 0 ? (
+          filteredPharmacies.map((item) => (
+            <View style={styles.card} key={item.id}>
+              <View style={styles.cardTop}>
+                <View style={styles.iconBox}>
+                  <Ionicons
+                    name="medkit-outline"
+                    size={27}
+                    color="#269B78"
+                  />
+                </View>
+
+                <View style={styles.info}>
+                  <Text style={styles.pharmacyName}>
+                    {t(item.name as any)}
+                  </Text>
+                  <Text style={styles.address}>
+                    {t('pharmacyAddress')}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.info}>
-                <Text style={styles.pharmacyName}>{item.name}</Text>
-                <Text style={styles.address}>{item.address}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#8A9D95" />
-            </View>
 
-            <View style={styles.divider} />
+              <View style={styles.divider} />
 
-            <View style={styles.bottomRow}>
               <View style={styles.detail}>
-                <Ionicons name="time-outline" size={16} color="#269B78" />
-                <Text style={styles.detailText}>{item.hours}</Text>
-              </View>
-              <View style={styles.detail}>
-                <Ionicons name="location-outline" size={16} color="#269B78" />
-                <Text style={styles.detailText}>{item.distance}</Text>
+                <Ionicons
+                  name="time-outline"
+                  size={16}
+                  color="#269B78"
+                />
+                <Text style={styles.detailLabel}>
+                  {t('pharmacyHours')}:
+                </Text>
+                <Text style={styles.detailText}>
+                  {item.hours === '24h'
+                    ? t('pharmacyAllDay')
+                    : item.hours}
+                </Text>
               </View>
             </View>
-          </View>
-        ))}
+          ))
+        ) : (
+          <Text style={styles.emptyText}>
+            {t('pharmacyNoResults')}
+          </Text>
+        )}
 
         <View style={styles.noteCard}>
-          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={22}
+            color="#269B78"
+          />
           <Text style={styles.note}>
-            Бұл — үлгі тізім. Дәріханалардың нақты орналасуы мен жұмыс уақытын алдын ала тексеріңіз.
+            {t('pharmacySampleNotice')}
           </Text>
         </View>
       </View>
@@ -114,16 +160,17 @@ const styles = StyleSheet.create({
   searchCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    padding: 15,
+    paddingHorizontal: 15,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 25,
   },
-  searchText: {
+  searchInput: {
     flex: 1,
-    color: '#8A9D95',
+    color: '#263B35',
     fontSize: 14,
     marginLeft: 10,
+    paddingVertical: 15,
   },
   sectionTitle: {
     color: '#263B35',
@@ -168,18 +215,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#EEF2F0',
     marginVertical: 15,
   },
-  bottomRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
   detail: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  detailLabel: {
+    color: '#47665B',
+    fontSize: 12,
+    marginLeft: 6,
   },
   detailText: {
     color: '#47665B',
     fontSize: 12,
-    marginLeft: 6,
+    marginLeft: 5,
+    fontWeight: '600',
+  },
+  emptyText: {
+    color: '#8A9D95',
+    textAlign: 'center',
+    padding: 24,
   },
   noteCard: {
     flexDirection: 'row',

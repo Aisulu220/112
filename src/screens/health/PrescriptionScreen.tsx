@@ -11,11 +11,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
+import { usePersistentState } from '../../hooks/usePersistentState';
 
 interface PrescriptionItem {
   id: string;
   medicineKey: 'medicineAdapalene' | 'medicinePanthenol';
-  doctor: string;
   instructionsKey: 'adapaleneInstructions' | 'panthenolInstructions';
   durationKey: 'days30' | 'days45';
   refillRequested: boolean;
@@ -25,7 +25,6 @@ const INITIAL_PRESCRIPTIONS: PrescriptionItem[] = [
   {
     id: '1',
     medicineKey: 'medicineAdapalene',
-    doctor: 'Dr. Olivia Turner, M.D.',
     instructionsKey: 'adapaleneInstructions',
     durationKey: 'days30',
     refillRequested: false,
@@ -33,7 +32,6 @@ const INITIAL_PRESCRIPTIONS: PrescriptionItem[] = [
   {
     id: '2',
     medicineKey: 'medicinePanthenol',
-    doctor: 'Dr. Olivia Turner, M.D.',
     instructionsKey: 'panthenolInstructions',
     durationKey: 'days45',
     refillRequested: false,
@@ -43,7 +41,8 @@ const INITIAL_PRESCRIPTIONS: PrescriptionItem[] = [
 export default function PrescriptionScreen({ navigation }: any) {
   const { t, language } = useLanguage();
 
-  const [items, setItems] = useState<PrescriptionItem[]>(
+  const [items, setItems] = usePersistentState<PrescriptionItem[]>(
+    'prescriptions',
     INITIAL_PRESCRIPTIONS
   );
   const [search, setSearch] = useState('');
@@ -52,7 +51,7 @@ export default function PrescriptionScreen({ navigation }: any) {
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       const medicineName = t(item.medicineKey).toLowerCase();
-      const matchesSearch = medicineName.includes(search.toLowerCase());
+      const matchesSearch = medicineName.includes(search.trim().toLowerCase());
       const matchesStatus = showAll || !item.refillRequested;
 
       return matchesSearch && matchesStatus;
@@ -73,8 +72,8 @@ export default function PrescriptionScreen({ navigation }: any) {
     );
 
     Alert.alert(
-      t('refillSuccessTitle'),
-      t('refillSuccessMessage')
+      t('refillLocalSuccessTitle'),
+      t('refillLocalSuccessMessage')
     );
   };
 
@@ -91,7 +90,7 @@ export default function PrescriptionScreen({ navigation }: any) {
           </Text>
 
           <Text style={styles.doctor}>
-            {t('prescribedBy')}: {item.doctor}
+            {t('prescribedBy')}: {t('prescriptionSampleDoctor')}
           </Text>
         </View>
       </View>
@@ -169,6 +168,7 @@ export default function PrescriptionScreen({ navigation }: any) {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation?.goBack?.()}
+          accessibilityRole="button"
         >
           <Ionicons name="arrow-back" size={23} color="#FFFFFF" />
         </TouchableOpacity>
@@ -198,6 +198,7 @@ export default function PrescriptionScreen({ navigation }: any) {
             placeholderTextColor="#9AA6B8"
             value={search}
             onChangeText={setSearch}
+            accessibilityLabel={t('searchMedicine')}
           />
 
           {search.length > 0 && (
@@ -277,7 +278,7 @@ export default function PrescriptionScreen({ navigation }: any) {
               />
 
               <Text style={styles.noticeText}>
-                {t('prescriptionNotice')}
+                {t('prescriptionSampleNotice')}
               </Text>
             </View>
           }

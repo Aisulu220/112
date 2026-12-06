@@ -7,13 +7,13 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface ClinicBranch {
   id: string;
   name: string;
   address: string;
-  hours: string;
-  distance: string;
+  hoursKey: 'clinicMonSat' | 'clinicMonSun' | 'clinicMonFri';
 }
 
 const CLINICS: ClinicBranch[] = [
@@ -21,36 +21,55 @@ const CLINICS: ClinicBranch[] = [
     id: '1',
     name: 'DermaCare Medical Center — Central',
     address: 'Dostyk Ave 120, Almaty',
-    hours: 'Mon–Sat · 08:30–20:00',
-    distance: '1.4 km',
+    hoursKey: 'clinicMonSat',
   },
   {
     id: '2',
     name: 'DermaCare Skin & Laser Clinic',
     address: 'Abay Ave 52, Almaty',
-    hours: 'Mon–Sun · 09:00–19:00',
-    distance: '3.1 km',
+    hoursKey: 'clinicMonSun',
   },
   {
     id: '3',
     name: 'DermaCare Outpatient Branch',
     address: 'Zharokov St 190, Almaty',
-    hours: 'Mon–Fri · 09:00–18:00',
-    distance: '4.6 km',
+    hoursKey: 'clinicMonFri',
   },
 ];
 
 export default function ClinicLocationsScreen({ navigation }: any) {
-  const [selectedClinicId, setSelectedClinicId] = useState<string>('1');
+  const { t } = useLanguage();
+  const [selectedClinicId, setSelectedClinicId] = useState('1');
+
+  const selectedClinic = CLINICS.find(
+    (clinic) => clinic.id === selectedClinicId,
+  );
+
+  const handleBooking = () => {
+    if (!selectedClinic) return;
+
+    navigation?.navigate?.('Schedule', {
+      clinicName: selectedClinic.name,
+      clinicAddress: selectedClinic.address,
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation?.goBack?.()}>
+        <TouchableOpacity
+          onPress={() => navigation?.goBack?.()}
+          accessibilityRole="button"
+        >
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Clinic Locations</Text>
-        <View style={{ width: 20 }} />
+
+        <Text style={styles.title}>{t('clinicLocationsTitle')}</Text>
+        <View style={styles.headerSpace} />
+      </View>
+
+      <View style={styles.notice}>
+        <Text style={styles.noticeText}>{t('clinicSampleNotice')}</Text>
       </View>
 
       <FlatList
@@ -59,38 +78,66 @@ export default function ClinicLocationsScreen({ navigation }: any) {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
           const isSelected = item.id === selectedClinicId;
+
           return (
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => setSelectedClinicId(item.id)}
               style={[styles.card, isSelected && styles.cardSelected]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
             >
               <View style={styles.topRow}>
                 <Text style={styles.clinicName}>{item.name}</Text>
-                <View style={styles.distBadge}>
-                  <Text style={styles.distText}>{item.distance}</Text>
-                </View>
+
+                {isSelected ? (
+                  <View style={styles.selectedBadge}>
+                    <Text style={styles.selectedText}>
+                      {t('clinicSelected')}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.sampleBadge}>
+                    <Text style={styles.sampleText}>
+                      {t('clinicSampleLabel')}
+                    </Text>
+                  </View>
+                )}
               </View>
 
+              <Text style={styles.label}>{t('clinicAddressLabel')}</Text>
               <Text style={styles.addressText}>{item.address}</Text>
-              <Text style={styles.hoursText}>{item.hours}</Text>
 
-              <TouchableOpacity
-                style={styles.bookBtn}
-                onPress={() => navigation?.navigate?.('Schedule')}
-              >
-                <Text style={styles.bookBtnText}>Book at This Branch</Text>
-              </TouchableOpacity>
+              <Text style={styles.label}>{t('clinicHoursLabel')}</Text>
+              <Text style={styles.hoursText}>{t(item.hoursKey)}</Text>
             </TouchableOpacity>
           );
         }}
       />
+
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={[
+            styles.bookBtn,
+            !selectedClinic && styles.bookBtnDisabled,
+          ]}
+          onPress={handleBooking}
+          disabled={!selectedClinic}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+        >
+          <Text style={styles.bookBtnText}>{t('clinicBook')}</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -98,16 +145,44 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  backBtn: { fontSize: 20, fontWeight: '700', color: '#2260FF' },
-  title: { fontSize: 18, fontWeight: '700', color: '#2260FF' },
-  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  backBtn: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  headerSpace: {
+    width: 20,
+  },
+  notice: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#FFF7E6',
+  },
+  noticeText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#805B16',
+  },
+  list: {
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    gap: 12,
+  },
   card: {
     backgroundColor: '#EEF2FF',
     borderRadius: 18,
     padding: 14,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   cardSelected: {
-    borderWidth: 1,
     borderColor: '#2260FF',
     backgroundColor: '#E4ECFF',
   },
@@ -117,22 +192,68 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
   },
-  clinicName: { flex: 1, fontSize: 14, fontWeight: '700', color: '#1F2937' },
-  distBadge: {
+  clinicName: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  selectedBadge: {
     backgroundColor: '#CAD6FF',
     paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingVertical: 4,
     borderRadius: 10,
   },
-  distText: { fontSize: 11, fontWeight: '700', color: '#2260FF' },
-  addressText: { fontSize: 12.5, color: '#374151', marginTop: 6 },
-  hoursText: { fontSize: 11.5, color: '#6B7280', marginTop: 3 },
+  selectedText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  sampleBadge: {
+    backgroundColor: '#E5E7EB',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 10,
+  },
+  sampleText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#4B5563',
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#6B7280',
+    marginTop: 10,
+  },
+  addressText: {
+    fontSize: 12.5,
+    color: '#374151',
+    marginTop: 3,
+  },
+  hoursText: {
+    fontSize: 12,
+    color: '#374151',
+    marginTop: 3,
+  },
+  footer: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 16,
+    backgroundColor: '#FFFFFF',
+  },
   bookBtn: {
-    marginTop: 12,
     backgroundColor: '#2260FF',
-    paddingVertical: 9,
+    paddingVertical: 13,
     borderRadius: 16,
     alignItems: 'center',
   },
-  bookBtnText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '700' },
+  bookBtnDisabled: {
+    opacity: 0.5,
+  },
+  bookBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
 });

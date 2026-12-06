@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   SafeAreaView,
   ScrollView,
@@ -8,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from 'react-native';
 
 interface DiaryEntry {
@@ -35,21 +37,80 @@ const INITIAL_ENTRIES: DiaryEntry[] = [
   },
 ];
 
-const MOODS = ['Calm', 'Glowing', 'Dry', 'Sensitive'];
+const MOODS = [
+  { value: 'Calm', key: 'skinDiaryCalm' },
+  { value: 'Glowing', key: 'skinDiaryGlowing' },
+  { value: 'Dry', key: 'skinDiaryDry' },
+  { value: 'Sensitive', key: 'skinDiarySensitive' },
+] as const;
+
+const MOOD_TRANSLATIONS: Record<string, string> = {
+  Calm: 'skinDiaryCalm',
+  Glowing: 'skinDiaryGlowing',
+  Dry: 'skinDiaryDry',
+  Sensitive: 'skinDiarySensitive',
+};
 
 export default function SkinDiaryScreen({ navigation }: any) {
-  const [entries, setEntries] = usePersistentState<DiaryEntry[]>('skinDiary', INITIAL_ENTRIES);
+  const { t, language } = useLanguage();
+
+  const [entries, setEntries] = usePersistentState<DiaryEntry[]>(
+    'skinDiary',
+    INITIAL_ENTRIES
+  );
+
   const [selectedMood, setSelectedMood] = useState<string>('Calm');
   const [hydration, setHydration] = useState<number>(75);
   const [noteText, setNoteText] = useState<string>('');
 
+  const locale =
+    language === 'kk'
+      ? 'kk-KZ'
+      : language === 'ru'
+        ? 'ru-RU'
+        : 'en-US';
+
+  const formatEntryDate = (date: string) => {
+    if (date.startsWith('Today ·')) {
+      return `${t('skinDiaryToday')} · ${date.split(' · ')[1]}`;
+    }
+
+    if (date.startsWith('Yesterday ·')) {
+      return `${t('skinDiaryYesterday')} · ${date.split(' · ')[1]}`;
+    }
+
+    if (date === 'Just now') {
+      return t('skinDiaryJustNow');
+    }
+
+    const parsedDate = new Date(date);
+
+    if (!Number.isNaN(parsedDate.getTime())) {
+      return parsedDate.toLocaleString(locale, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    return date;
+  };
+
   const handleAddEntry = () => {
     const trimmed = noteText.trim();
-    if (!trimmed) return;
+
+    if (!trimmed) {
+      Alert.alert(
+        t('skinDiaryTitle'),
+        t('skinDiaryNoteRequired')
+      );
+      return;
+    }
 
     const newEntry: DiaryEntry = {
       id: String(Date.now()),
-      date: 'Just now',
+      date: new Date().toISOString(),
       mood: selectedMood,
       hydration,
       note: trimmed,
@@ -59,32 +120,62 @@ export default function SkinDiaryScreen({ navigation }: any) {
     setNoteText('');
   };
 
+  const renderMood = (mood: string) => {
+    const key = MOOD_TRANSLATIONS[mood];
+    return key ? t(key as any) : mood;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation?.goBack?.()}>
+          <TouchableOpacity
+            onPress={() => navigation?.goBack?.()}
+            style={styles.backButton}
+            accessibilityRole="button"
+          >
             <Text style={styles.backBtn}>{'<'}</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Skin Diary</Text>
+
+          <Text style={styles.title}>
+            {t('skinDiaryTitle')}
+          </Text>
+
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>{entries.length} logs</Text>
+            <Text style={styles.badgeText}>
+              {entries.length} {t('skinDiaryLogs')}
+            </Text>
           </View>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>How does your skin feel?</Text>
+          <Text style={styles.sectionTitle}>
+            {t('skinDiaryQuestion')}
+          </Text>
+
           <View style={styles.moodsRow}>
-            {MOODS.map((m) => {
-              const active = m === selectedMood;
+            {MOODS.map((mood) => {
+              const active = mood.value === selectedMood;
+
               return (
                 <TouchableOpacity
-                  key={m}
-                  style={[styles.moodChip, active && styles.moodChipActive]}
-                  onPress={() => setSelectedMood(m)}
+                  key={mood.value}
+                  style={[
+                    styles.moodChip,
+                    active && styles.moodChipActive,
+                  ]}
+                  onPress={() => setSelectedMood(mood.value)}
                 >
-                  <Text style={[styles.moodText, active && styles.moodTextActive]}>
-                    {m}
+                  <Text
+                    style={[
+                      styles.moodText,
+                      active && styles.moodTextActive,
+                    ]}
+                  >
+                    {t(mood.key as any)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -92,18 +183,32 @@ export default function SkinDiaryScreen({ navigation }: any) {
           </View>
 
           <View style={styles.hydrationHeader}>
-            <Text style={styles.sectionTitle}>Comfort / Hydration Score</Text>
-            <Text style={styles.hydrationVal}>{hydration}%</Text>
+            <Text style={styles.sectionTitle}>
+              {t('skinDiaryScore')}
+            </Text>
+
+            <Text style={styles.hydrationVal}>
+              {hydration}%
+            </Text>
           </View>
+
           <View style={styles.hydrationRow}>
-            {[25, 50, 75, 100].map((val) => (
+            {[25, 50, 75, 100].map((value) => (
               <TouchableOpacity
-                key={val}
-                style={[styles.stepBtn, hydration === val && styles.stepBtnActive]}
-                onPress={() => setHydration(val)}
+                key={value}
+                style={[
+                  styles.stepBtn,
+                  hydration === value && styles.stepBtnActive,
+                ]}
+                onPress={() => setHydration(value)}
               >
-                <Text style={[styles.stepText, hydration === val && styles.whiteText]}>
-                  {val}%
+                <Text
+                  style={[
+                    styles.stepText,
+                    hydration === value && styles.whiteText,
+                  ]}
+                >
+                  {value}%
                 </Text>
               </TouchableOpacity>
             ))}
@@ -111,79 +216,163 @@ export default function SkinDiaryScreen({ navigation }: any) {
 
           <TextInput
             style={styles.input}
-            placeholder="Write observations, triggers, or care notes..."
+            placeholder={t('skinDiaryPlaceholder')}
             placeholderTextColor="#8A94A6"
             multiline
             value={noteText}
             onChangeText={setNoteText}
+            textAlignVertical="top"
           />
 
-          <TouchableOpacity style={styles.saveBtn} onPress={handleAddEntry}>
-            <Text style={styles.saveBtnText}>Save Daily Log</Text>
+          <TouchableOpacity
+            style={styles.saveBtn}
+            onPress={handleAddEntry}
+            accessibilityRole="button"
+          >
+            <Text style={styles.saveBtnText}>
+              {t('skinDiarySave')}
+            </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.listHeading}>Recent Entries</Text>
-        {entries.map((entry) => (
-          <View key={entry.id} style={styles.logCard}>
-            <View style={styles.logTop}>
-              <View style={styles.moodTag}>
-                <Text style={styles.moodTagText}>{entry.mood}</Text>
+        <View style={styles.listHeader}>
+          <Text style={styles.listHeading}>
+            {t('skinDiaryRecent')}
+          </Text>
+
+          <Text style={styles.entryCount}>
+            {entries.length}
+          </Text>
+        </View>
+
+        {entries.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>
+              {t('skinDiaryEmpty')}
+            </Text>
+          </View>
+        ) : (
+          entries.map((entry) => (
+            <View key={entry.id} style={styles.logCard}>
+              <View style={styles.logTop}>
+                <View style={styles.moodTag}>
+                  <Text style={styles.moodTagText}>
+                    {renderMood(entry.mood)}
+                  </Text>
+                </View>
+
+                <Text style={styles.logMeta}>
+                  {formatEntryDate(entry.date)} · {entry.hydration}%
+                </Text>
               </View>
-              <Text style={styles.logMeta}>
-                {entry.date} · {entry.hydration}%
+
+              <Text style={styles.logNote}>
+                {entry.note}
               </Text>
             </View>
-            <Text style={styles.logNote}>{entry.note}</Text>
-          </View>
-        ))}
+          ))
+        )}
+
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>
+            {t('skinDiarySampleNotice')}
+          </Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
-  content: { padding: 16, paddingBottom: 28 },
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    padding: 16,
+    paddingBottom: 28,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 14,
   },
-  backBtn: { fontSize: 20, fontWeight: '700', color: '#2260FF' },
-  title: { fontSize: 18, fontWeight: '700', color: '#2260FF' },
+  backButton: {
+    padding: 5,
+  },
+  backBtn: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
   badge: {
     backgroundColor: '#CAD6FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
-  badgeText: { color: '#2260FF', fontSize: 11, fontWeight: '700' },
+  badgeText: {
+    color: '#2260FF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
   card: {
     backgroundColor: '#EEF2FF',
     borderRadius: 18,
     padding: 14,
     marginBottom: 18,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#2260FF', marginBottom: 8 },
-  moodsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#2260FF',
+    marginBottom: 8,
+    flexShrink: 1,
+  },
+  moodsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
   moodChip: {
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
   },
-  moodChipActive: { backgroundColor: '#2260FF' },
-  moodText: { fontSize: 12, fontWeight: '600', color: '#2260FF' },
-  moodTextActive: { color: '#FFFFFF' },
+  moodChipActive: {
+    backgroundColor: '#2260FF',
+  },
+  moodText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#2260FF',
+  },
+  moodTextActive: {
+    color: '#FFFFFF',
+  },
   hydrationHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  hydrationVal: { fontSize: 13, fontWeight: '800', color: '#2260FF' },
-  hydrationRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  hydrationVal: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#2260FF',
+  },
+  hydrationRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
   stepBtn: {
     flex: 1,
     backgroundColor: '#FFFFFF',
@@ -191,9 +380,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
-  stepBtnActive: { backgroundColor: '#2260FF' },
-  stepText: { fontSize: 12, fontWeight: '600', color: '#2260FF' },
-  whiteText: { color: '#FFFFFF' },
+  stepBtnActive: {
+    backgroundColor: '#2260FF',
+  },
+  stepText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#2260FF',
+  },
+  whiteText: {
+    color: '#FFFFFF',
+  },
   input: {
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
@@ -201,7 +398,6 @@ const styles = StyleSheet.create({
     minHeight: 72,
     fontSize: 12.5,
     color: '#1F2937',
-    textAlignVertical: 'top',
   },
   saveBtn: {
     marginTop: 12,
@@ -210,8 +406,27 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
   },
-  saveBtnText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
-  listHeading: { fontSize: 15, fontWeight: '700', color: '#1F2937', marginBottom: 10 },
+  saveBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  listHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  listHeading: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  entryCount: {
+    fontSize: 12,
+    color: '#64748B',
+    fontWeight: '700',
+  },
   logCard: {
     backgroundColor: '#F6F8FF',
     borderRadius: 16,
@@ -223,6 +438,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 6,
+    flexWrap: 'wrap',
+    gap: 6,
   },
   moodTag: {
     backgroundColor: '#CAD6FF',
@@ -230,7 +447,40 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 10,
   },
-  moodTagText: { fontSize: 11, fontWeight: '700', color: '#2260FF' },
-  logMeta: { fontSize: 11, color: '#6B7280' },
-  logNote: { fontSize: 12.5, color: '#374151', lineHeight: 17 },
+  moodTagText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  logMeta: {
+    fontSize: 11,
+    color: '#6B7280',
+  },
+  logNote: {
+    fontSize: 12.5,
+    color: '#374151',
+    lineHeight: 17,
+  },
+  empty: {
+    backgroundColor: '#F6F8FF',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+  },
+  emptyText: {
+    color: '#64748B',
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  notice: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: 14,
+    padding: 13,
+    marginTop: 8,
+  },
+  noticeText: {
+    color: '#536A91',
+    fontSize: 11,
+    lineHeight: 17,
+  },
 });

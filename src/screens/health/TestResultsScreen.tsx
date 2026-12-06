@@ -6,58 +6,125 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+
+const results = [
+  {
+    id: 'hemoglobin',
+    nameKey: 'testResultsHemoglobin',
+    value: '14.2 g/dL',
+    range: '12.0 - 16.0 g/dL',
+  },
+  {
+    id: 'whiteCells',
+    nameKey: 'testResultsWhiteCells',
+    value: '7.5 K/uL',
+    range: '4.0 - 11.0 K/uL',
+  },
+  {
+    id: 'redCells',
+    nameKey: 'testResultsRedCells',
+    value: '4.8 M/uL',
+    range: '4.2 - 5.4 M/uL',
+  },
+  {
+    id: 'platelets',
+    nameKey: 'testResultsPlatelets',
+    value: '250 K/uL',
+    range: '150 - 400 K/uL',
+  },
+];
 
 export default function TestResultsScreen() {
-  const results = [
-    { name: 'Hemoglobin', value: '14.2 g/dL', range: '12.0 - 16.0 g/dL', status: 'Normal' },
-    { name: 'White Blood Cells', value: '7.5 K/uL', range: '4.0 - 11.0 K/uL', status: 'Normal' },
-    { name: 'Red Blood Cells', value: '4.8 M/uL', range: '4.2 - 5.4 M/uL', status: 'Normal' },
-    { name: 'Platelets', value: '250 K/uL', range: '150 - 400 K/uL', status: 'Normal' },
-  ];
+  const { t } = useLanguage();
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>Test Results</Text>
+        <Text style={styles.subtitle}>
+          {t('testResultsEyebrow')}
+        </Text>
+
+        <Text style={styles.title}>
+          {t('testResultsTitle')}
+        </Text>
+
         <Text style={styles.description}>
-          View your laboratory test results
+          {t('testResultsSubtitle')}
         </Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.summaryCard}>
-          <Ionicons name="document-text-outline" size={32} color="#269B78" />
+          <Ionicons
+            name="document-text-outline"
+            size={32}
+            color="#269B78"
+          />
+
           <View style={styles.summaryInfo}>
-            <Text style={styles.summaryTitle}>Blood Test Report</Text>
-            <Text style={styles.summaryText}>November 20, 2026</Text>
+            <Text style={styles.summaryTitle}>
+              {t('testResultsReport')}
+            </Text>
+
+            <Text style={styles.summaryText}>
+              {t('testResultsDate')}
+            </Text>
           </View>
-          <Ionicons name="checkmark-circle" size={25} color="#269B78" />
+
+          <Ionicons
+            name="checkmark-circle"
+            size={25}
+            color="#269B78"
+          />
         </View>
 
-        <Text style={styles.heading}>Test Parameters</Text>
+        <Text style={styles.heading}>
+          {t('testResultsParameters')}
+        </Text>
 
-        {results.map((item, index) => (
-          <View style={styles.card} key={index}>
+        {results.map((item) => (
+          <View style={styles.card} key={item.id}>
             <View style={styles.cardTop}>
-              <Text style={styles.cardTitle}>{item.name}</Text>
+              <Text style={styles.cardTitle}>
+                {t(item.nameKey as any)}
+              </Text>
+
               <View style={styles.statusBox}>
-                <Ionicons name="checkmark-circle" size={15} color="#269B78" />
-                <Text style={styles.status}>{item.status}</Text>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={15}
+                  color="#269B78"
+                />
+
+                <Text style={styles.status}>
+                  {t('testResultsNormal')}
+                </Text>
               </View>
             </View>
 
-            <Text style={styles.value}>{item.value}</Text>
+            <Text style={styles.value}>
+              {item.value}
+            </Text>
+
             <Text style={styles.range}>
-              Reference range: {item.range}
+              {t('testResultsReference')}: {item.range}
             </Text>
           </View>
         ))}
 
         <View style={styles.note}>
-          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={22}
+            color="#269B78"
+          />
+
           <Text style={styles.noteText}>
-            All results shown are fictional sample data. Actual reference ranges may vary by laboratory and patient.
+            {t('testResultsSampleNotice')}
           </Text>
         </View>
       </View>
@@ -69,6 +136,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F4F9F7',
+  },
+  contentContainer: {
+    paddingBottom: 20,
   },
   header: {
     backgroundColor: '#269B78',
@@ -135,8 +205,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
   cardTitle: {
+    flex: 1,
     fontSize: 14,
     fontWeight: 'bold',
     color: '#263B35',
@@ -175,5 +247,6 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#47665B',
     fontSize: 12,
+    lineHeight: 18,
   },
 });

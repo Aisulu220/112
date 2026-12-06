@@ -12,6 +12,52 @@ import {
 
 import CustomInput from '../../components/common/CustomInput';
 import CustomButton from '../../components/common/CustomButton';
+import { useLanguage } from '../../context/LanguageContext';
+
+const translations = {
+  en: {
+    welcome: 'Welcome',
+    description: 'Login into your account',
+    email: 'Email or Mobile Number',
+    emailPlaceholder: 'example@example.com',
+    password: 'Password',
+    passwordPlaceholder: 'Enter password',
+    forgot: 'Forgot Password?',
+    login: 'Log In',
+    noAccount: "Don't have an account?",
+    signup: 'Sign Up',
+    error: 'Error',
+    fillFields: 'Please fill in all fields',
+  },
+  ru: {
+    welcome: 'Добро пожаловать',
+    description: 'Войдите в свой аккаунт',
+    email: 'Email или номер телефона',
+    emailPlaceholder: 'example@example.com',
+    password: 'Пароль',
+    passwordPlaceholder: 'Введите пароль',
+    forgot: 'Забыли пароль?',
+    login: 'Войти',
+    noAccount: 'Нет аккаунта?',
+    signup: 'Регистрация',
+    error: 'Ошибка',
+    fillFields: 'Пожалуйста, заполните все поля',
+  },
+  kk: {
+    welcome: 'Қош келдіңіз!',
+    description: 'Аккаунтыңызға кіріңіз',
+    email: 'Email немесе телефон нөмірі',
+    emailPlaceholder: 'example@example.com',
+    password: 'Құпиясөз',
+    passwordPlaceholder: 'Құпиясөзді енгізіңіз',
+    forgot: 'Құпиясөзді ұмыттыңыз ба?',
+    login: 'Кіру',
+    noAccount: 'Аккаунтыңыз жоқ па?',
+    signup: 'Тіркелу',
+    error: 'Қате',
+    fillFields: 'Барлық өрістерді толтырыңыз',
+  },
+};
 
 type Props = {
   navigation: (screen: string) => void;
@@ -20,14 +66,15 @@ type Props = {
 export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const login = () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert(t.error, t.fillFields);
       return;
     }
 
-    // Login сәтті болғанда Hello бетіне өту
     navigation('hello');
   };
 
@@ -44,23 +91,23 @@ export default function LoginScreen({ navigation }: Props) {
           <Text style={styles.back}>‹</Text>
         </TouchableOpacity>
 
-        <Text style={styles.title}>Welcome</Text>
+        <Text style={styles.title}>{t.welcome}</Text>
 
         <Text style={styles.description}>
-          Login into your account
+          {t.description}
         </Text>
 
         <View style={styles.form}>
           <CustomInput
-            title="Email or Mobile Number"
-            placeholder="example@example.com"
+            title={t.email}
+            placeholder={t.emailPlaceholder}
             value={email}
             onChangeText={setEmail}
           />
 
           <CustomInput
-            title="Password"
-            placeholder="Enter password"
+            title={t.password}
+            placeholder={t.passwordPlaceholder}
             secure
             value={password}
             onChangeText={setPassword}
@@ -69,21 +116,21 @@ export default function LoginScreen({ navigation }: Props) {
           <TouchableOpacity
             onPress={() => navigation('password')}
           >
-            <Text style={styles.forgot}>Forgot Password?</Text>
+            <Text style={styles.forgot}>{t.forgot}</Text>
           </TouchableOpacity>
 
           <CustomButton
-            title="Log In"
+            title={t.login}
             onPress={login}
           />
 
           <Text style={styles.bottom}>
-            Don't have an account?{' '}
+            {t.noAccount}{' '}
             <Text
               style={styles.link}
               onPress={() => navigation('signup')}
             >
-              Sign Up
+              {t.signup}
             </Text>
           </Text>
         </View>

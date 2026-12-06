@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import {
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 import DoctorHeader from '../../components/doctors/DoctorHeader';
 import DoctorFilter from '../../components/doctors/DoctorFilter';
 import DoctorCard from '../../components/doctors/DoctorCard';
@@ -19,20 +19,32 @@ import { doctors } from '../../data/doctors';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function DoctorsScreen({ navigation }: any) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('A–Z');
-  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', [1]);
+  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', []);
 
   const filtered = doctors
-    .filter((d) =>
-      (d.name + d.specialty).toLowerCase().includes(search.toLowerCase())
+    .filter((doctor) =>
+      (doctor.name + ' ' + doctor.specialty)
+        .toLowerCase()
+        .includes(search.toLowerCase())
     )
-    .filter((d) => selected !== '♥' || favorites.includes(d.id))
-    .sort((a, b) => selected === 'A–Z' ? a.name.localeCompare(b.name) : 0);
+    .filter((doctor) => {
+      if (selected === '♥') return favorites.includes(doctor.id);
+      if (selected === '♀') return [1, 3].includes(doctor.id);
+      if (selected === '♂') return [2, 4].includes(doctor.id);
+      return true;
+    })
+    .sort((a, b) => {
+      if (selected === 'A–Z') return a.name.localeCompare(b.name);
+      if (selected === '⭐') return Number(b.rating) - Number(a.rating);
+      return 0;
+    });
 
   const toggleFavorite = (id: number) => {
     setFavorites((old) =>
-      old.includes(id) ? old.filter((x) => x !== id) : [...old, id]
+      old.includes(id) ? old.filter((item) => item !== id) : [...old, id]
     );
   };
 
@@ -53,7 +65,7 @@ export default function DoctorsScreen({ navigation }: any) {
         }}>
           <Ionicons name="search-outline" size={19} color="#365FF5" />
           <TextInput
-            placeholder="Search doctors..."
+            placeholder={t('searchDoctors')}
             value={search}
             onChangeText={setSearch}
             style={{ flex: 1, height: 42, marginLeft: 8 }}
@@ -68,21 +80,19 @@ export default function DoctorsScreen({ navigation }: any) {
           <TouchableOpacity
             key={doctor.id}
             activeOpacity={0.9}
-            onPress={() =>
-              navigation?.navigate?.('DoctorInfo', { doctor })
-            }
+            onPress={() => navigation?.navigate?.('DoctorInfo', { doctor })}
           >
             <DoctorCard
               doctor={doctor}
               isFavorite={favorites.includes(doctor.id)}
               onFavorite={() => toggleFavorite(doctor.id)}
-              onInfo={() => navigation.navigate('DoctorInfo', { doctor })}
+              onInfo={() => navigation?.navigate?.('DoctorInfo', { doctor })}
             />
           </TouchableOpacity>
         ))}
 
         {filtered.length === 0 && (
-          <Text style={styles.empty}>No doctors found</Text>
+          <Text style={styles.empty}>{t('noDoctorsFound')}</Text>
         )}
       </ScrollView>
 

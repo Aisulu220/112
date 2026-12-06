@@ -1,6 +1,6 @@
-
 import React, { useState } from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   View,
   Text,
@@ -19,7 +19,100 @@ type Vaccine = {
   status: string;
 };
 
+const translations = {
+  en: {
+    subtitle: 'HEALTH CARE',
+    title: 'Vaccinations',
+    description: 'Keep track of your vaccination history',
+    summaryTitle: 'Vaccination Records',
+    records: 'records',
+    completed: 'completed',
+    search: 'Search vaccines...',
+    all: 'All',
+    completedFilter: 'Completed',
+    upcoming: 'Upcoming',
+    myVaccines: 'My Vaccines',
+    empty: 'No vaccination records found',
+    closeForm: 'Close Form',
+    addVaccination: 'Add Vaccination',
+    formTitle: 'New Vaccination Record',
+    vaccineName: 'Vaccine name',
+    datePlaceholder: 'Date (DD.MM.YYYY)',
+    save: 'Save Record',
+    note: 'These are demonstration records. Check your official vaccination documents for accurate information.',
+    missingTitle: 'Missing information',
+    missingMessage: 'Enter the vaccine name and date.',
+    successTitle: 'Success',
+    successMessage: 'Vaccination record added.',
+    deleteTitle: 'Delete record',
+    deleteMessage: 'Do you want to delete this record?',
+    cancel: 'Cancel',
+    delete: 'Delete',
+  },
+  ru: {
+    subtitle: 'ЗАБОТА О ЗДОРОВЬЕ',
+    title: 'Вакцинация',
+    description: 'Следите за историей своих прививок',
+    summaryTitle: 'Записи о вакцинации',
+    records: 'записей',
+    completed: 'завершено',
+    search: 'Поиск вакцин...',
+    all: 'Все',
+    completedFilter: 'Завершено',
+    upcoming: 'Предстоящие',
+    myVaccines: 'Мои прививки',
+    empty: 'Записи о вакцинации не найдены',
+    closeForm: 'Закрыть форму',
+    addVaccination: 'Добавить прививку',
+    formTitle: 'Новая запись о вакцинации',
+    vaccineName: 'Название вакцины',
+    datePlaceholder: 'Дата (ДД.ММ.ГГГГ)',
+    save: 'Сохранить запись',
+    note: 'Это демонстрационные записи. Для получения точной информации проверьте официальные документы о вакцинации.',
+    missingTitle: 'Не все данные заполнены',
+    missingMessage: 'Введите название вакцины и дату.',
+    successTitle: 'Успешно',
+    successMessage: 'Запись о вакцинации добавлена.',
+    deleteTitle: 'Удалить запись',
+    deleteMessage: 'Вы действительно хотите удалить эту запись?',
+    cancel: 'Отмена',
+    delete: 'Удалить',
+  },
+  kk: {
+    subtitle: 'ДЕНСАУЛЫҚҚА ҚАМҚОРЛЫҚ',
+    title: 'Вакцинация',
+    description: 'Вакцина алу тарихыңызды бақылаңыз',
+    summaryTitle: 'Вакцинация жазбалары',
+    records: 'жазба',
+    completed: 'аяқталған',
+    search: 'Вакциналарды іздеу...',
+    all: 'Барлығы',
+    completedFilter: 'Аяқталған',
+    upcoming: 'Алдағы',
+    myVaccines: 'Менің вакциналарым',
+    empty: 'Вакцинация жазбалары табылмады',
+    closeForm: 'Форманы жабу',
+    addVaccination: 'Вакцина қосу',
+    formTitle: 'Жаңа вакцинация жазбасы',
+    vaccineName: 'Вакцина атауы',
+    datePlaceholder: 'Күні (КК.АА.ЖЖЖЖ)',
+    save: 'Жазбаны сақтау',
+    note: 'Бұл — демонстрациялық жазбалар. Нақты ақпарат алу үшін ресми вакцинация құжаттарыңызды тексеріңіз.',
+    missingTitle: 'Ақпарат жеткіліксіз',
+    missingMessage: 'Вакцинаның атауы мен күнін енгізіңіз.',
+    successTitle: 'Сәтті',
+    successMessage: 'Вакцинация жазбасы қосылды.',
+    deleteTitle: 'Жазбаны өшіру',
+    deleteMessage: 'Бұл жазбаны өшіргіңіз келе ме?',
+    cancel: 'Болдырмау',
+    delete: 'Өшіру',
+  },
+};
+
 export default function VaccinationScreen() {
+  const { language } = useLanguage();
+  const t = translations[language as keyof typeof translations] || translations.en;
+
   const [vaccines, setVaccines] = usePersistentState<Vaccine[]>('vaccines', [
     { id: 1, name: 'COVID-19 Vaccine', date: 'October 15, 2026', status: 'Completed' },
     { id: 2, name: 'Influenza Vaccine', date: 'November 10, 2026', status: 'Completed' },
@@ -38,9 +131,13 @@ export default function VaccinationScreen() {
     return matchesSearch && matchesFilter;
   });
 
+  const completedCount = vaccines.filter(
+    item => item.status === 'Completed'
+  ).length;
+
   const addVaccine = () => {
     if (!newName.trim() || !newDate.trim()) {
-      Alert.alert('Missing information', 'Enter the vaccine name and date.');
+      Alert.alert(t.missingTitle, t.missingMessage);
       return;
     }
 
@@ -57,37 +154,41 @@ export default function VaccinationScreen() {
     setNewName('');
     setNewDate('');
     setShowForm(false);
-    Alert.alert('Success', 'Vaccination record added.');
+    Alert.alert(t.successTitle, t.successMessage);
   };
 
   const deleteVaccine = (id: number) => {
-    Alert.alert('Delete record', 'Do you want to delete this record?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t.deleteTitle, t.deleteMessage, [
+      { text: t.cancel, style: 'cancel' },
       {
-        text: 'Delete',
+        text: t.delete,
         style: 'destructive',
         onPress: () => setVaccines(prev => prev.filter(item => item.id !== id)),
       },
     ]);
   };
 
+  const filters = [
+    { value: 'All', label: t.all },
+    { value: 'Completed', label: t.completedFilter },
+    { value: 'Upcoming', label: t.upcoming },
+  ];
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>Vaccinations</Text>
-        <Text style={styles.description}>
-          Keep track of your vaccination history
-        </Text>
+        <Text style={styles.subtitle}>{t.subtitle}</Text>
+        <Text style={styles.title}>{t.title}</Text>
+        <Text style={styles.description}>{t.description}</Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.summaryCard}>
           <Ionicons name="shield-checkmark-outline" size={32} color="#269B78" />
           <View style={styles.summaryInfo}>
-            <Text style={styles.summaryTitle}>Vaccination Records</Text>
+            <Text style={styles.summaryTitle}>{t.summaryTitle}</Text>
             <Text style={styles.summaryText}>
-              {vaccines.length} records · {vaccines.filter(v => v.status === 'Completed').length} completed
+              {vaccines.length} {t.records} · {completedCount} {t.completed}
             </Text>
           </View>
         </View>
@@ -96,7 +197,7 @@ export default function VaccinationScreen() {
           <Ionicons name="search-outline" size={21} color="#888" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search vaccines..."
+            placeholder={t.search}
             placeholderTextColor="#999"
             value={search}
             onChangeText={setSearch}
@@ -104,28 +205,38 @@ export default function VaccinationScreen() {
         </View>
 
         <View style={styles.filters}>
-          {['All', 'Completed', 'Upcoming'].map(item => (
+          {filters.map(item => (
             <TouchableOpacity
-              key={item}
-              style={[styles.filterButton, filter === item && styles.activeFilter]}
-              onPress={() => setFilter(item)}
+              key={item.value}
+              style={[
+                styles.filterButton,
+                filter === item.value && styles.activeFilter,
+              ]}
+              onPress={() => setFilter(item.value)}
             >
-              <Text style={[styles.filterText, filter === item && styles.activeFilterText]}>
-                {item}
+              <Text
+                style={[
+                  styles.filterText,
+                  filter === item.value && styles.activeFilterText,
+                ]}
+              >
+                {item.label}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
 
         <View style={styles.headingRow}>
-          <Text style={styles.heading}>My Vaccines</Text>
-          <Text style={styles.count}>{filteredVaccines.length} records</Text>
+          <Text style={styles.heading}>{t.myVaccines}</Text>
+          <Text style={styles.count}>
+            {filteredVaccines.length} {t.records}
+          </Text>
         </View>
 
         {filteredVaccines.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="search-outline" size={35} color="#A3BDB1" />
-            <Text style={styles.emptyText}>No vaccination records found</Text>
+            <Text style={styles.emptyText}>{t.empty}</Text>
           </View>
         ) : (
           filteredVaccines.map(item => (
@@ -137,17 +248,22 @@ export default function VaccinationScreen() {
               <View style={styles.info}>
                 <Text style={styles.cardTitle}>{item.name}</Text>
                 <Text style={styles.date}>{item.date}</Text>
-                <Text style={[
-                  styles.status,
-                  item.status === 'Upcoming' && styles.upcoming,
-                ]}>
-                  {item.status}
+                <Text
+                  style={[
+                    styles.status,
+                    item.status === 'Upcoming' && styles.upcoming,
+                  ]}
+                >
+                  {item.status === 'Completed'
+                    ? t.completedFilter
+                    : t.upcoming}
                 </Text>
               </View>
 
               <TouchableOpacity
                 style={styles.deleteButton}
                 onPress={() => deleteVaccine(item.id)}
+                accessibilityLabel={t.delete}
               >
                 <Ionicons name="trash-outline" size={19} color="#C76A6A" />
               </TouchableOpacity>
@@ -161,17 +277,17 @@ export default function VaccinationScreen() {
         >
           <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
           <Text style={styles.addButtonText}>
-            {showForm ? 'Close Form' : 'Add Vaccination'}
+            {showForm ? t.closeForm : t.addVaccination}
           </Text>
         </TouchableOpacity>
 
         {showForm && (
           <View style={styles.form}>
-            <Text style={styles.formTitle}>New Vaccination Record</Text>
+            <Text style={styles.formTitle}>{t.formTitle}</Text>
 
             <TextInput
               style={styles.input}
-              placeholder="Vaccine name"
+              placeholder={t.vaccineName}
               placeholderTextColor="#999"
               value={newName}
               onChangeText={setNewName}
@@ -179,23 +295,21 @@ export default function VaccinationScreen() {
 
             <TextInput
               style={styles.input}
-              placeholder="Date (DD.MM.YYYY)"
+              placeholder={t.datePlaceholder}
               placeholderTextColor="#999"
               value={newDate}
               onChangeText={setNewDate}
             />
 
             <TouchableOpacity style={styles.saveButton} onPress={addVaccine}>
-              <Text style={styles.saveButtonText}>Save Record</Text>
+              <Text style={styles.saveButtonText}>{t.save}</Text>
             </TouchableOpacity>
           </View>
         )}
 
         <View style={styles.note}>
           <Ionicons name="information-circle-outline" size={22} color="#269B78" />
-          <Text style={styles.noteText}>
-            These are demonstration records. Check your official vaccination documents for accurate information.
-          </Text>
+          <Text style={styles.noteText}>{t.note}</Text>
         </View>
       </View>
     </ScrollView>

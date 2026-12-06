@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   View,
@@ -11,20 +10,62 @@ import {
   StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+
+const translations = {
+  en: {
+    title: 'Forgot Password?',
+    description: 'Enter your email address. We will help you reset your password.',
+    email: 'Email Address',
+    placeholder: 'example@email.com',
+    reset: 'Reset Password',
+    login: 'Back to Login',
+    invalidTitle: 'Invalid email',
+    invalidMessage: 'Please enter a valid email address.',
+    receivedTitle: 'Request received',
+    receivedMessage: 'Password reset requires a connected email service. This feature is not connected yet.',
+  },
+  ru: {
+    title: 'Забыли пароль?',
+    description: 'Введите свой адрес электронной почты. Мы поможем вам восстановить пароль.',
+    email: 'Электронная почта',
+    placeholder: 'example@email.com',
+    reset: 'Сбросить пароль',
+    login: 'Вернуться ко входу',
+    invalidTitle: 'Неверный email',
+    invalidMessage: 'Пожалуйста, введите правильный адрес электронной почты.',
+    receivedTitle: 'Запрос принят',
+    receivedMessage: 'Для восстановления пароля необходимо подключить почтовый сервис. Эта функция пока не подключена.',
+  },
+  kk: {
+    title: 'Құпиясөзді ұмыттыңыз ба?',
+    description: 'Электрондық пошта мекенжайыңызды енгізіңіз. Біз құпиясөзді қалпына келтіруге көмектесеміз.',
+    email: 'Электрондық пошта',
+    placeholder: 'example@email.com',
+    reset: 'Құпиясөзді қалпына келтіру',
+    login: 'Кіру бетіне оралу',
+    invalidTitle: 'Email қате',
+    invalidMessage: 'Дұрыс электрондық пошта мекенжайын енгізіңіз.',
+    receivedTitle: 'Сұраныс қабылданды',
+    receivedMessage: 'Құпиясөзді қалпына келтіру үшін пошта қызметін қосу қажет. Бұл функция әзірге қосылмаған.',
+  },
+};
 
 export default function ForgotPasswordScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
+  const { language } = useLanguage();
+  const t = translations[language];
 
   const handleReset = () => {
-    if (!email.trim() || !email.includes('@')) {
-      Alert.alert('Invalid email', 'Please enter a valid email address.');
+    const trimmedEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(trimmedEmail)) {
+      Alert.alert(t.invalidTitle, t.invalidMessage);
       return;
     }
 
-    Alert.alert(
-      'Request received',
-      'Password reset requires a connected email service. This feature is not connected yet.'
-    );
+    Alert.alert(t.receivedTitle, t.receivedMessage);
   };
 
   return (
@@ -40,28 +81,31 @@ export default function ForgotPasswordScreen({ navigation }: any) {
           <Ionicons name="lock-closed-outline" size={42} color="#365FF5" />
         </View>
 
-        <Text style={styles.title}>Forgot Password?</Text>
+        <Text style={styles.title}>{t.title}</Text>
+
         <Text style={styles.description}>
-          Enter your email address. We will help you reset your password.
+          {t.description}
         </Text>
 
-        <Text style={styles.label}>Email Address</Text>
+        <Text style={styles.label}>{t.email}</Text>
+
         <TextInput
           style={styles.input}
-          placeholder="example@email.com"
+          placeholder={t.placeholder}
           placeholderTextColor="#9AA7C2"
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
         />
 
         <TouchableOpacity style={styles.button} onPress={handleReset}>
-          <Text style={styles.buttonText}>Reset Password</Text>
+          <Text style={styles.buttonText}>{t.reset}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.login}>Back to Login</Text>
+          <Text style={styles.login}>{t.login}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

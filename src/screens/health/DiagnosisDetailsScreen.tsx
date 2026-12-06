@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   View,
@@ -6,26 +5,28 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
-export default function DiagnosisDetailsScreen() {
+export default function DiagnosisDetailsScreen({ navigation }: any) {
+  const { t } = useLanguage();
+
   const symptoms = ['Cough', 'Sore throat', 'Runny nose'];
 
   const recommendations = [
-    { title: 'Drink enough fluids', icon: 'water-outline' as const },
-    { title: 'Get enough rest and sleep', icon: 'bed-outline' as const },
-    { title: 'Follow your doctor’s advice', icon: 'medical-outline' as const },
+    { title: t('diagnosisFluids'), icon: 'water-outline' as const },
+    { title: t('diagnosisRest'), icon: 'bed-outline' as const },
+    { title: t('diagnosisAdvice'), icon: 'medical-outline' as const },
   ];
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>Diagnosis Details</Text>
+        <Text style={styles.subtitle}>{t('diagnosisSubtitle')}</Text>
+        <Text style={styles.title}>{t('diagnosisDetailsTitle')}</Text>
         <Text style={styles.description}>
-          Detailed health diagnosis information
+          {t('diagnosisDescription')}
         </Text>
       </View>
 
@@ -34,29 +35,29 @@ export default function DiagnosisDetailsScreen() {
           <View style={styles.iconBox}>
             <Ionicons name="medical-outline" size={35} color="#269B78" />
           </View>
-          <Text style={styles.diagnosisTitle}>Common Cold</Text>
-          <Text style={styles.status}>Sample Record</Text>
+          <Text style={styles.diagnosisTitle}>{t('diagnosisCold')}</Text>
+          <Text style={styles.status}>{t('diagnosisSample')}</Text>
           <Text style={styles.cardDescription}>
-            A common cold is a mild viral infection affecting the nose and throat.
+            {t('diagnosisColdDescription')}
           </Text>
         </View>
 
-        <Text style={styles.heading}>Diagnosis Information</Text>
+        <Text style={styles.heading}>{t('diagnosisInformation')}</Text>
 
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Diagnosis Date</Text>
+          <Text style={styles.label}>{t('diagnosisDate')}</Text>
           <Text style={styles.value}>November 20, 2026</Text>
         </View>
 
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Doctor</Text>
+          <Text style={styles.label}>{t('diagnosisDoctor')}</Text>
           <Text style={styles.value}>Dr. Sarah Wilson</Text>
         </View>
 
         <View style={styles.infoCard}>
-          <Text style={styles.label}>Symptoms</Text>
+          <Text style={styles.label}>{t('diagnosisSymptoms')}</Text>
           <View style={styles.symptomList}>
-            {symptoms.map(item => (
+            {symptoms.map((item) => (
               <View style={styles.symptomTag} key={item}>
                 <Text style={styles.symptomText}>{item}</Text>
               </View>
@@ -64,34 +65,35 @@ export default function DiagnosisDetailsScreen() {
           </View>
         </View>
 
-        <Text style={styles.heading}>Recommendations</Text>
+        <Text style={styles.heading}>{t('diagnosisRecommendations')}</Text>
 
         {recommendations.map((item, index) => (
           <View style={styles.recommendation} key={index}>
             <Ionicons name={item.icon} size={23} color="#269B78" />
             <Text style={styles.recommendationText}>{item.title}</Text>
-            <Ionicons name="checkmark-circle-outline" size={20} color="#269B78" />
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={20}
+              color="#269B78"
+            />
           </View>
         ))}
 
         <View style={styles.warning}>
           <Ionicons name="alert-circle-outline" size={23} color="#D68B27" />
-          <Text style={styles.warningText}>
-            This is demonstration information, not a real medical diagnosis. Follow recommendations from a qualified doctor.
-          </Text>
+          <Text style={styles.warningText}>{t('diagnosisWarning')}</Text>
         </View>
 
         <TouchableOpacity
           style={styles.button}
-          onPress={() =>
-            Alert.alert(
-              'Treatment Plan',
-              'Your doctor-approved treatment plan will appear here.'
-            )
-          }
+          activeOpacity={0.85}
+          onPress={() => navigation?.navigate?.('Treatment')}
+          accessibilityRole="button"
         >
           <Ionicons name="clipboard-outline" size={21} color="#FFFFFF" />
-          <Text style={styles.buttonText}>View Treatment Plan</Text>
+          <Text style={styles.buttonText}>
+            {t('diagnosisTreatmentPlan')}
+          </Text>
           <Ionicons name="arrow-forward" size={19} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
@@ -211,5 +213,11 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 25,
   },
-  buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: 'bold', flex: 1, marginLeft: 10 },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: 'bold',
+    flex: 1,
+    marginLeft: 10,
+  },
 });

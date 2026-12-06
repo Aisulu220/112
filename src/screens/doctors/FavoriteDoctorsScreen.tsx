@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,13 +11,15 @@ import { doctors } from '../../data/doctors';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function FavoriteDoctorsScreen({ navigation }: any) {
-  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', [1, 2, 3, 4]);
+  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', []);
 
   const toggle = (id: number) => {
     setFavorites((old) =>
       old.includes(id) ? old.filter((x) => x !== id) : [...old, id]
     );
   };
+
+  const favoriteDoctorsList = doctors.filter((doctor) => favorites.includes(doctor.id));
 
   return (
     <View style={styles.container}>
@@ -58,17 +60,18 @@ export default function FavoriteDoctorsScreen({ navigation }: any) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {doctors
-          .filter((doctor) => favorites.includes(doctor.id))
-          .map((doctor) => (
+        {favoriteDoctorsList.map((doctor) => (
             <View key={doctor.id}>
               <DoctorCard
                 doctor={doctor}
                 isFavorite={true}
                 onFavorite={() => toggle(doctor.id)}
+                onInfo={() => navigation.navigate('DoctorInfo', { doctor })}
               />
 
-              <TouchableOpacity style={{
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Calendar', { doctor })}
+                style={{
                 backgroundColor: '#365FF5',
                 borderRadius: 15,
                 padding: 9,
@@ -84,7 +87,7 @@ export default function FavoriteDoctorsScreen({ navigation }: any) {
             </View>
           ))}
 
-        {favorites.length === 0 && (
+        {favoriteDoctorsList.length === 0 && (
           <Text style={styles.empty}>No favorite doctors yet</Text>
         )}
       </ScrollView>

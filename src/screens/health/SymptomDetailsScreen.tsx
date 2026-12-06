@@ -4,68 +4,112 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLanguage } from '../../context/LanguageContext';
 
-export default function SymptomsScreen() {
-  const symptoms = [
-    { title: 'Headache', description: 'Pain in the head area', icon: 'medical-outline' as const },
-    { title: 'Fever', description: 'High body temperature', icon: 'thermometer-outline' as const },
-    { title: 'Cough', description: 'Frequent coughing', icon: 'fitness-outline' as const },
-    { title: 'Fatigue', description: 'Feeling tired or weak', icon: 'bed-outline' as const },
-    { title: 'Nausea', description: 'Feeling sick', icon: 'sad-outline' as const },
-  ];
+const symptomContent: Record<string, { title: string; description: string; causes: string; care: string; icon: keyof typeof Ionicons.glyphMap }> = {
+  headache: {
+    title: 'symptomHeadacheTitle',
+    description: 'symptomHeadacheDescription',
+    causes: 'symptomHeadacheCauses',
+    care: 'symptomHeadacheCare',
+    icon: 'medical-outline',
+  },
+  fever: {
+    title: 'symptomFeverTitle',
+    description: 'symptomFeverDescription',
+    causes: 'symptomFeverCauses',
+    care: 'symptomFeverCare',
+    icon: 'thermometer-outline',
+  },
+  cough: {
+    title: 'symptomCoughTitle',
+    description: 'symptomCoughDescription',
+    causes: 'symptomCoughCauses',
+    care: 'symptomCoughCare',
+    icon: 'fitness-outline',
+  },
+  fatigue: {
+    title: 'symptomFatigueTitle',
+    description: 'symptomFatigueDescription',
+    causes: 'symptomFatigueCauses',
+    care: 'symptomFatigueCare',
+    icon: 'bed-outline',
+  },
+  nausea: {
+    title: 'symptomNauseaTitle',
+    description: 'symptomNauseaDescription',
+    causes: 'symptomNauseaCauses',
+    care: 'symptomNauseaCare',
+    icon: 'sad-outline',
+  },
+};
+
+export default function SymptomDetailsScreen() {
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const { t } = useLanguage();
+
+  const symptomId = route.params?.symptomId || 'headache';
+  const symptom = symptomContent[symptomId] || symptomContent.headache;
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>My Symptoms</Text>
-        <Text style={styles.description}>
-          Track and monitor your symptoms
-        </Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.75}
+        >
+          <Ionicons name="arrow-back" size={23} color="#FFFFFF" />
+        </TouchableOpacity>
+
+        <Text style={styles.subtitle}>{t('symptomsEyebrow')}</Text>
+        <Text style={styles.title}>{t('symptomDetailsTitle')}</Text>
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.heading}>Common Symptoms</Text>
-
-        {symptoms.map((item, index) => (
-          <View style={styles.card} key={index}>
-            <View style={styles.iconBox}>
-              <Ionicons name={item.icon} size={27} color="#269B78" />
-            </View>
-
-            <View style={styles.info}>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardDescription}>
-                {item.description}
-              </Text>
-            </View>
-
-            <Ionicons name="chevron-forward" size={20} color="#999" />
+        <View style={styles.mainCard}>
+          <View style={styles.iconBox}>
+            <Ionicons name={symptom.icon} size={32} color="#269B78" />
           </View>
-        ))}
-
-        <View style={styles.note}>
-          <Ionicons
-            name="information-circle-outline"
-            size={22}
-            color="#269B78"
-          />
-          <Text style={styles.noteText}>
-            Select a symptom to learn more about it.
-          </Text>
+          <Text style={styles.symptomTitle}>{t(symptom.title as any)}</Text>
+          <Text style={styles.description}>{t(symptom.description as any)}</Text>
         </View>
+
+        <View style={styles.infoCard}>
+          <View style={styles.sectionHeading}>
+            <Ionicons name="help-circle-outline" size={23} color="#269B78" />
+            <Text style={styles.sectionTitle}>{t('symptomCauses')}</Text>
+          </View>
+          <Text style={styles.bodyText}>{t(symptom.causes as any)}</Text>
+        </View>
+
+        <View style={styles.infoCard}>
+          <View style={styles.sectionHeading}>
+            <Ionicons name="heart-outline" size={23} color="#269B78" />
+            <Text style={styles.sectionTitle}>{t('symptomCare')}</Text>
+          </View>
+          <Text style={styles.bodyText}>{t(symptom.care as any)}</Text>
+        </View>
+
+        <View style={styles.warningCard}>
+          <Ionicons name="alert-circle-outline" size={23} color="#C47B20" />
+          <Text style={styles.warningText}>{t('symptomWarning')}</Text>
+        </View>
+
+        <Text style={styles.disclaimer}>{t('symptomDisclaimer')}</Text>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F4F9F7',
-  },
+  container: { flex: 1, backgroundColor: '#F4F9F7' },
+  contentContainer: { paddingBottom: 25 },
   header: {
     backgroundColor: '#269B78',
     padding: 25,
@@ -73,74 +117,49 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 25,
     borderBottomRightRadius: 25,
   },
-  subtitle: {
-    color: '#D5F5E8',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 27,
-    fontWeight: 'bold',
-    marginTop: 12,
-  },
-  description: {
-    color: '#E5F8EF',
-    marginTop: 8,
-    fontSize: 14,
-  },
-  content: {
-    padding: 20,
-  },
-  heading: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#263B35',
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: '#52B797',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 18,
   },
-  card: {
+  subtitle: { color: '#D5F5E8', fontSize: 12, fontWeight: 'bold' },
+  title: { color: '#FFFFFF', fontSize: 25, fontWeight: 'bold', marginTop: 10 },
+  content: { padding: 20 },
+  mainCard: {
     backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderRadius: 16,
-    flexDirection: 'row',
+    borderRadius: 18,
+    padding: 22,
     alignItems: 'center',
-    marginBottom: 14,
-    elevation: 2,
+    marginBottom: 16,
   },
   iconBox: {
-    width: 52,
-    height: 52,
-    borderRadius: 15,
+    width: 68,
+    height: 68,
+    borderRadius: 20,
     backgroundColor: '#E5F5EF',
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 14,
   },
-  info: {
-    flex: 1,
-    marginLeft: 14,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: 'bold',
-    color: '#263B35',
-  },
-  cardDescription: {
-    fontSize: 12,
-    color: '#777777',
-    marginTop: 5,
-  },
-  note: {
+  symptomTitle: { color: '#263B35', fontSize: 22, fontWeight: 'bold', textAlign: 'center' },
+  description: { color: '#718078', fontSize: 14, textAlign: 'center', marginTop: 8, lineHeight: 21 },
+  infoCard: { backgroundColor: '#FFFFFF', padding: 18, borderRadius: 16, marginBottom: 14 },
+  sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 12 },
+  sectionTitle: { color: '#263B35', fontSize: 16, fontWeight: 'bold', flex: 1 },
+  bodyText: { color: '#536A61', fontSize: 14, lineHeight: 22 },
+  warningCard: {
     flexDirection: 'row',
-    backgroundColor: '#E5F5EF',
-    padding: 15,
-    borderRadius: 14,
-    marginTop: 10,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 10,
+    backgroundColor: '#FFF4E5',
+    padding: 16,
+    borderRadius: 14,
+    marginTop: 3,
   },
-  noteText: {
-    flex: 1,
-    color: '#47665B',
-    fontSize: 12,
-  },
+  warningText: { flex: 1, color: '#80551D', fontSize: 12, lineHeight: 19 },
+  disclaimer: { color: '#8A9D95', fontSize: 11, lineHeight: 17, marginTop: 14, textAlign: 'center' },
 });

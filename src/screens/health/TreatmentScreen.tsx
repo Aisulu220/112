@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import {
@@ -8,15 +7,18 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 const initialTreatments = [
   {
     id: 1,
     title: 'Medication',
     description: 'Prescribed medicines',
-    details: 'Take medicines only according to your doctor’s prescription. Record each dose as instructed.',
+    details: "Take medicines only according to your doctor's prescription. Record each dose as instructed.",
     icon: 'medkit-outline' as const,
     status: 'Active',
   },
@@ -46,14 +48,58 @@ const initialTreatments = [
   },
 ];
 
-export default function TreatmentScreen() {
-  const [treatments, setTreatments] = usePersistentState('treatments', initialTreatments);
-  const [completed, setCompleted] = usePersistentState<number[]>('completedTreatments', []);
-  const [selected, setSelected] = useState<number | null>(null);
+const defaultTranslationKeys: Record<number, {
+  title: string;
+  description: string;
+  details: string;
+}> = {
+  1: {
+    title: 'treatmentMedication',
+    description: 'treatmentMedicationDescription',
+    details: 'treatmentMedicationDetails',
+  },
+  2: {
+    title: 'treatmentPhysical',
+    description: 'treatmentPhysicalDescription',
+    details: 'treatmentPhysicalDetails',
+  },
+  3: {
+    title: 'treatmentCheckup',
+    description: 'treatmentCheckupDescription',
+    details: 'treatmentCheckupDetails',
+  },
+  4: {
+    title: 'treatmentRest',
+    description: 'treatmentRestDescription',
+    details: 'treatmentRestDetails',
+  },
+};
 
-  const progress = Math.round(
-    (completed.length / treatments.length) * 100
+export default function TreatmentScreen() {
+  const { t } = useLanguage();
+
+  const [treatments, setTreatments] = usePersistentState(
+    'treatments',
+    initialTreatments
   );
+
+  const [completed, setCompleted] = usePersistentState<number[]>(
+    'completedTreatments',
+    []
+  );
+
+  const [selected, setSelected] = useState<number | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newDetails, setNewDetails] = useState('');
+
+  const progress = treatments.length
+    ? Math.round(
+        (treatments.filter(item => completed.includes(item.id)).length /
+          treatments.length) * 100
+      )
+    : 0;
 
   const toggleCompleted = (id: number) => {
     setCompleted(prev =>
@@ -65,13 +111,66 @@ export default function TreatmentScreen() {
 
   const selectedTreatment = treatments.find(item => item.id === selected);
 
+  const getTreatmentText = (
+    item: typeof treatments[number],
+    field: 'title' | 'description' | 'details'
+  ) => {
+    const keys = defaultTranslationKeys[item.id];
+    if (keys) {
+      return t(keys[field] as any);
+    }
+    return item[field];
+  };
+
+  const getStatusText = (status: string) => {
+    if (status === 'Upcoming') return t('treatmentUpcoming' as any);
+    return t('treatmentActive' as any);
+  };
+
+  const saveTreatment = () => {
+    const title = newTitle.trim();
+    const description = newDescription.trim();
+    const details = newDetails.trim();
+
+    if (!title || !description) {
+      Alert.alert(
+        t('treatmentValidationTitle' as any),
+        t('treatmentValidationMessage' as any)
+      );
+      return;
+    }
+
+    const newTreatment = {
+      id: Date.now(),
+      title,
+      description,
+      details: details || description,
+      icon: 'medkit-outline' as const,
+      status: 'Active' as const,
+    };
+
+    setTreatments(prev => [...prev, newTreatment]);
+    setNewTitle('');
+    setNewDescription('');
+    setNewDetails('');
+    setModalVisible(false);
+  };
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={styles.header}>
-        <Text style={styles.subtitle}>HEALTH CARE</Text>
-        <Text style={styles.title}>My Treatments</Text>
+        <Text style={styles.subtitle}>
+          {t('treatmentEyebrow' as any)}
+        </Text>
+        <Text style={styles.title}>
+          {t('treatmentTitle' as any)}
+        </Text>
         <Text style={styles.description}>
-          Manage your treatment plans
+          {t('treatmentSubtitle' as any)}
         </Text>
       </View>
 
@@ -79,9 +178,11 @@ export default function TreatmentScreen() {
         <View style={styles.progressCard}>
           <View style={styles.progressTop}>
             <View>
-              <Text style={styles.progressTitle}>Treatment Progress</Text>
+              <Text style={styles.progressTitle}>
+                {t('treatmentProgress' as any)}
+              </Text>
               <Text style={styles.progressSubtitle}>
-                {completed.length} of {treatments.length} completed
+                {completed.filter(id => treatments.some(item => item.id === id)).length} / {treatments.length} {t('treatmentCompletedOf' as any)}
               </Text>
             </View>
             <Text style={styles.progressNumber}>{progress}%</Text>
@@ -92,7 +193,9 @@ export default function TreatmentScreen() {
           </View>
         </View>
 
-        <Text style={styles.heading}>Treatment Plans</Text>
+        <Text style={styles.heading}>
+          {t('treatmentPlans' as any)}
+        </Text>
 
         {treatments.map(item => {
           const isCompleted = completed.includes(item.id);
@@ -111,16 +214,20 @@ export default function TreatmentScreen() {
               </View>
 
               <View style={styles.info}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={styles.cardTitle}>
+                  {getTreatmentText(item, 'title')}
+                </Text>
                 <Text style={styles.cardDescription}>
-                  {item.description}
+                  {getTreatmentText(item, 'description')}
                 </Text>
                 <Text style={[
                   styles.status,
                   item.status === 'Upcoming' && styles.upcoming,
                   isCompleted && styles.completedText,
                 ]}>
-                  {isCompleted ? 'Completed' : item.status}
+                  {isCompleted
+                    ? t('treatmentCompleted' as any)
+                    : getStatusText(item.status)}
                 </Text>
               </View>
 
@@ -136,10 +243,10 @@ export default function TreatmentScreen() {
         {selectedTreatment && (
           <View style={styles.detailsCard}>
             <Text style={styles.detailsTitle}>
-              {selectedTreatment.title}
+              {getTreatmentText(selectedTreatment, 'title')}
             </Text>
             <Text style={styles.detailsText}>
-              {selectedTreatment.details}
+              {getTreatmentText(selectedTreatment, 'details')}
             </Text>
 
             <TouchableOpacity
@@ -160,8 +267,8 @@ export default function TreatmentScreen() {
               />
               <Text style={styles.completeButtonText}>
                 {completed.includes(selectedTreatment.id)
-                  ? 'Undo Completion'
-                  : 'Mark as Completed'}
+                  ? t('treatmentUndo' as any)
+                  : t('treatmentMarkCompleted' as any)}
               </Text>
             </TouchableOpacity>
           </View>
@@ -169,30 +276,103 @@ export default function TreatmentScreen() {
 
         <TouchableOpacity
           style={styles.addButton}
-          onPress={() =>
-            Alert.alert(
-              'Treatment Plan',
-              'New treatment plans should be added using instructions from your doctor.'
-            )
-          }
+          onPress={() => setModalVisible(true)}
         >
           <Ionicons name="add-circle-outline" size={22} color="#269B78" />
-          <Text style={styles.addButtonText}>Add Treatment Plan</Text>
+          <Text style={styles.addButtonText}>
+            {t('treatmentAdd' as any)}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.note}>
-          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={22}
+            color="#269B78"
+          />
           <Text style={styles.noteText}>
-            These are demonstration treatment plans. Always follow your doctor's instructions.
+            {t('treatmentSampleNotice' as any)}
           </Text>
         </View>
       </View>
+
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>
+              {t('treatmentNewTitle' as any)}
+            </Text>
+
+            <Text style={styles.inputLabel}>
+              {t('treatmentNameLabel' as any)}
+            </Text>
+            <TextInput
+              style={styles.input}
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholder={t('treatmentNamePlaceholder' as any)}
+              placeholderTextColor="#999"
+              maxLength={60}
+            />
+
+            <Text style={styles.inputLabel}>
+              {t('treatmentDescriptionLabel' as any)}
+            </Text>
+            <TextInput
+              style={styles.input}
+              value={newDescription}
+              onChangeText={setNewDescription}
+              placeholder={t('treatmentDescriptionPlaceholder' as any)}
+              placeholderTextColor="#999"
+              maxLength={100}
+            />
+
+            <Text style={styles.inputLabel}>
+              {t('treatmentDetailsLabel' as any)}
+            </Text>
+            <TextInput
+              style={[styles.input, styles.multilineInput]}
+              value={newDetails}
+              onChangeText={setNewDetails}
+              placeholder={t('treatmentDetailsPlaceholder' as any)}
+              placeholderTextColor="#999"
+              multiline
+              textAlignVertical="top"
+              maxLength={300}
+            />
+
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={saveTreatment}
+            >
+              <Text style={styles.saveButtonText}>
+                {t('treatmentSave' as any)}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.cancelButtonText}>
+                {t('treatmentCancel' as any)}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F4F9F7' },
+  scrollContent: { paddingBottom: 24 },
   header: {
     backgroundColor: '#269B78',
     padding: 25,
@@ -304,4 +484,61 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   noteText: { flex: 1, color: '#47665B', fontSize: 12, lineHeight: 18 },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#263B35',
+    marginBottom: 18,
+  },
+  inputLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#263B35',
+    marginBottom: 7,
+    marginTop: 10,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#D8E5DF',
+    borderRadius: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    color: '#263B35',
+    fontSize: 14,
+  },
+  multilineInput: {
+    minHeight: 75,
+  },
+  saveButton: {
+    backgroundColor: '#269B78',
+    padding: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  cancelButton: {
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  cancelButtonText: {
+    color: '#64776F',
+    fontWeight: '600',
+  },
 });

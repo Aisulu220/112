@@ -7,37 +7,56 @@ import {
 
 import Logo from '../../components/common/Logo';
 import CustomButton from '../../components/common/CustomButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 type Props = {
   navigation: (screen: string) => void;
 };
 
+const translations = {
+  kk: {
+    description: 'Skin First дерматология орталығына қош келдіңіз. Теріңіздің саулығы мен күтімі біз үшін маңызды.',
+    login: 'Кіру',
+    signup: 'Тіркелу',
+  },
+  ru: {
+    description: 'Добро пожаловать в дерматологический центр Skin First. Здоровье и уход за вашей кожей важны для нас.',
+    login: 'Войти',
+    signup: 'Регистрация',
+  },
+  en: {
+    description: 'Welcome to Skin First Dermatology Center. Your skin health and care matter to us.',
+    login: 'Log In',
+    signup: 'Sign Up',
+  },
+};
+
 export default function WelcomeScreen({ navigation }: Props) {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   return (
     <View style={styles.container}>
-
       <View style={styles.logo}>
         <Logo />
       </View>
 
       <Text style={styles.description}>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-        Welcome to Skin Firts Dermatology Center.
+        {t.description}
       </Text>
 
       <View style={styles.buttons}>
         <CustomButton
-          title="Log In"
+          title={t.login}
           onPress={() => navigation('login')}
         />
 
         <CustomButton
-          title="Sign Up"
+          title={t.signup}
           light
           onPress={() => navigation('signup')}
         />
       </View>
-
     </View>
   );
 }

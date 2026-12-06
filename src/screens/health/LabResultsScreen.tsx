@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface LabReport {
   id: string;
@@ -16,49 +17,66 @@ interface LabReport {
   summary: string;
 }
 
-const LAB_REPORTS: LabReport[] = [
-  {
-    id: '1',
-    testName: 'Vitamin D (25-OH)',
-    date: '14 Nov 2026',
-    status: 'Review',
-    summary: 'Slightly below target range; daily supplement suggested.',
-  },
-  {
-    id: '2',
-    testName: 'Dermatoscopic Skin Scan',
-    date: '02 Nov 2026',
-    status: 'Normal',
-    summary: 'No suspicious pigment lesions detected.',
-  },
-  {
-    id: '3',
-    testName: 'Complete Blood Count (CBC)',
-    date: '18 Oct 2026',
-    status: 'Normal',
-    summary: 'All parameters within standard reference limits.',
-  },
-];
-
 export default function LabResultsScreen({ navigation }: any) {
+  const { t } = useLanguage();
   const [selectedId, setSelectedId] = useState<string | null>('1');
+
+  const labReports: LabReport[] = [
+    {
+      id: '1',
+      testName: t('labScreenVitaminD'),
+      date: t('labScreenDate1'),
+      status: 'Review',
+      summary: t('labScreenVitaminSummary'),
+    },
+    {
+      id: '2',
+      testName: t('labScreenSkinScan'),
+      date: t('labScreenDate2'),
+      status: 'Normal',
+      summary: t('labScreenSkinSummary'),
+    },
+    {
+      id: '3',
+      testName: t('labScreenBloodCount'),
+      date: t('labScreenDate3'),
+      status: 'Normal',
+      summary: t('labScreenBloodSummary'),
+    },
+  ];
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation?.goBack?.()}>
+        <TouchableOpacity
+          onPress={() => navigation?.goBack?.()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Lab Results</Text>
+        <Text style={styles.title}>{t('labScreenTitle')}</Text>
         <View style={{ width: 20 }} />
       </View>
 
       <FlatList
-        data={LAB_REPORTS}
+        data={labReports}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <View style={styles.notice}>
+            <Text style={styles.noticeText}>
+              {t('labScreenNotice')}
+            </Text>
+          </View>
+        }
         renderItem={({ item }) => {
           const expanded = selectedId === item.id;
+          const statusLabel =
+            item.status === 'Review'
+              ? t('labScreenReview')
+              : t('labScreenNormal');
+
           return (
             <TouchableOpacity
               activeOpacity={0.85}
@@ -70,6 +88,7 @@ export default function LabResultsScreen({ navigation }: any) {
                   <Text style={styles.testTitle}>{item.testName}</Text>
                   <Text style={styles.dateText}>{item.date}</Text>
                 </View>
+
                 <View
                   style={[
                     styles.statusPill,
@@ -82,12 +101,14 @@ export default function LabResultsScreen({ navigation }: any) {
                       item.status === 'Review' && styles.statusReviewText,
                     ]}
                   >
-                    {item.status}
+                    {statusLabel}
                   </Text>
                 </View>
               </View>
 
-              {expanded && <Text style={styles.summaryText}>{item.summary}</Text>}
+              {expanded && (
+                <Text style={styles.summaryText}>{item.summary}</Text>
+              )}
             </TouchableOpacity>
           );
         }}
@@ -108,6 +129,17 @@ const styles = StyleSheet.create({
   backBtn: { fontSize: 20, fontWeight: '700', color: '#2260FF' },
   title: { fontSize: 18, fontWeight: '700', color: '#2260FF' },
   list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  notice: {
+    backgroundColor: '#FFF7E8',
+    borderRadius: 12,
+    padding: 13,
+    marginBottom: 4,
+  },
+  noticeText: {
+    color: '#795B28',
+    fontSize: 12,
+    lineHeight: 18,
+  },
   card: {
     backgroundColor: '#EEF2FF',
     borderRadius: 16,

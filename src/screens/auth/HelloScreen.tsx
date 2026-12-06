@@ -8,18 +8,53 @@ import {
   Alert,
 } from 'react-native';
 
+import { useLanguage } from '../../context/LanguageContext';
+
 type Props = {
   navigation: (screen: string) => void;
 };
 
+const translations = {
+  kk: {
+    check: 'Тексеру',
+    working: 'Батырма жұмыс істеп тұр!',
+    ok: 'Жақсы',
+    title: 'Сәлем!',
+    subtitle: 'Қош келдіңіз',
+    description: 'Сіз қосымшаға сәтті кірдіңіз.',
+    continue: 'Жалғастыру',
+  },
+  ru: {
+    check: 'Проверка',
+    working: 'Кнопка работает!',
+    ok: 'Хорошо',
+    title: 'Привет!',
+    subtitle: 'Добро пожаловать',
+    description: 'Вы успешно вошли в приложение.',
+    continue: 'Продолжить',
+  },
+  en: {
+    check: 'Check',
+    working: 'The button is working!',
+    ok: 'OK',
+    title: 'Hello!',
+    subtitle: 'Welcome',
+    description: 'You have successfully opened the application.',
+    continue: 'Continue',
+  },
+};
+
 export default function HelloScreen({ navigation }: Props) {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   const handleContinue = () => {
     Alert.alert(
-      'Тексеру',
-      'Батырма жұмыс істеп тұр!',
+      t.check,
+      t.working,
       [
         {
-          text: 'OK',
+          text: t.ok,
           onPress: () => navigation('home'),
         },
       ]
@@ -32,19 +67,19 @@ export default function HelloScreen({ navigation }: Props) {
         ‹
       </Text>
 
-      <Text style={styles.title}>Hello!</Text>
+      <Text style={styles.title}>{t.title}</Text>
 
-      <Text style={styles.subtitle}>Welcome</Text>
+      <Text style={styles.subtitle}>{t.subtitle}</Text>
 
       <Text style={styles.description}>
-        You have successfully opened the application.
+        {t.description}
       </Text>
 
       <TouchableOpacity
         style={styles.button}
         onPress={handleContinue}
       >
-        <Text style={styles.buttonText}>Continue</Text>
+        <Text style={styles.buttonText}>{t.continue}</Text>
       </TouchableOpacity>
     </View>
   );

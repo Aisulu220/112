@@ -6,24 +6,33 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function SleepTrackerScreen() {
+  const { t } = useLanguage();
+
   const week = [
-    { day: 'Дс', hours: 7 },
-    { day: 'Сс', hours: 8 },
-    { day: 'Ср', hours: 6 },
-    { day: 'Бс', hours: 7 },
-    { day: 'Жм', hours: 9 },
-    { day: 'Сб', hours: 8 },
-    { day: 'Жс', hours: 7 },
+    { day: 'sleepMonday', hours: 7 },
+    { day: 'sleepTuesday', hours: 8 },
+    { day: 'sleepWednesday', hours: 6 },
+    { day: 'sleepThursday', hours: 7 },
+    { day: 'sleepFriday', hours: 9 },
+    { day: 'sleepSaturday', hours: 8 },
+    { day: 'sleepSunday', hours: 7 },
   ];
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Ұйқы бақылауы</Text>
+        <Text style={styles.headerTitle}>
+          {t('sleepScreenTitle')}
+        </Text>
+
         <Text style={styles.subtitle}>
-          Ұйқы режиміңізді қадағалаңыз
+          {t('sleepScreenSubtitle')}
         </Text>
       </View>
 
@@ -32,18 +41,32 @@ export default function SleepTrackerScreen() {
           <View style={styles.moonIcon}>
             <Ionicons name="moon" size={35} color="#FFFFFF" />
           </View>
-          <Text style={styles.mainLabel}>Бүгінгі ұйқы ұзақтығы</Text>
-          <Text style={styles.hours}>7 сағат 30 минут</Text>
-          <Text style={styles.mainDescription}>Жақсы көрсеткіш!</Text>
+
+          <Text style={styles.mainLabel}>
+            {t('sleepTodayDuration')}
+          </Text>
+
+          <Text style={styles.hours}>
+            {t('sleepDurationValue')}
+          </Text>
+
+          <Text style={styles.mainDescription}>
+            {t('sleepGoodResult')}
+          </Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Апталық статистика</Text>
+        <Text style={styles.sectionTitle}>
+          {t('sleepWeeklyStats')}
+        </Text>
 
         <View style={styles.chartCard}>
           <View style={styles.chart}>
-            {week.map((item, index) => (
-              <View style={styles.barColumn} key={index}>
-                <Text style={styles.barValue}>{item.hours}с</Text>
+            {week.map((item) => (
+              <View style={styles.barColumn} key={item.day}>
+                <Text style={styles.barValue}>
+                  {item.hours}{t('sleepHoursUnit')}
+                </Text>
+
                 <View style={styles.barBackground}>
                   <View
                     style={[
@@ -52,21 +75,30 @@ export default function SleepTrackerScreen() {
                     ]}
                   />
                 </View>
-                <Text style={styles.dayLabel}>{item.day}</Text>
+
+                <Text style={styles.dayLabel}>
+                  {t(item.day as any)}
+                </Text>
               </View>
             ))}
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Ұйқы туралы ақпарат</Text>
+        <Text style={styles.sectionTitle}>
+          {t('sleepInformation')}
+        </Text>
 
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
             <View style={styles.infoIcon}>
               <Ionicons name="bed-outline" size={23} color="#269B78" />
             </View>
+
             <View style={styles.infoText}>
-              <Text style={styles.infoTitle}>Ұйықтау уақыты</Text>
+              <Text style={styles.infoTitle}>
+                {t('sleepBedtime')}
+              </Text>
+
               <Text style={styles.infoValue}>22:30</Text>
             </View>
           </View>
@@ -77,8 +109,12 @@ export default function SleepTrackerScreen() {
             <View style={styles.infoIcon}>
               <Ionicons name="sunny-outline" size={23} color="#E9A832" />
             </View>
+
             <View style={styles.infoText}>
-              <Text style={styles.infoTitle}>Ояну уақыты</Text>
+              <Text style={styles.infoTitle}>
+                {t('sleepWakeup')}
+              </Text>
+
               <Text style={styles.infoValue}>06:00</Text>
             </View>
           </View>
@@ -86,8 +122,21 @@ export default function SleepTrackerScreen() {
 
         <View style={styles.tipCard}>
           <Ionicons name="bulb-outline" size={23} color="#269B78" />
+
           <Text style={styles.tipText}>
-            Күніне 7–9 сағат ұйықтауға тырысыңыз. Тұрақты ұйқы режимі денсаулыққа пайдалы.
+            {t('sleepTip')}
+          </Text>
+        </View>
+
+        <View style={styles.notice}>
+          <Ionicons
+            name="information-circle-outline"
+            size={21}
+            color="#269B78"
+          />
+
+          <Text style={styles.noticeText}>
+            {t('sleepSampleNotice')}
           </Text>
         </View>
       </View>
@@ -99,6 +148,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F4F9F7',
+  },
+  contentContainer: {
+    paddingBottom: 20,
   },
   header: {
     backgroundColor: '#269B78',
@@ -139,12 +191,14 @@ const styles = StyleSheet.create({
   mainLabel: {
     color: '#D5F5E8',
     fontSize: 14,
+    textAlign: 'center',
   },
   hours: {
     color: '#FFFFFF',
     fontSize: 27,
     fontWeight: 'bold',
     marginTop: 8,
+    textAlign: 'center',
   },
   mainDescription: {
     color: '#E5F8EF',
@@ -241,13 +295,27 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 14,
     marginTop: 18,
-    marginBottom: 25,
+    marginBottom: 12,
+    gap: 10,
   },
   tipText: {
     flex: 1,
     color: '#47665B',
     fontSize: 12,
-    marginLeft: 10,
     lineHeight: 18,
+  },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    padding: 14,
+    borderRadius: 14,
+    gap: 10,
+  },
+  noticeText: {
+    flex: 1,
+    color: '#536A61',
+    fontSize: 11,
+    lineHeight: 17,
   },
 });

@@ -9,65 +9,119 @@ import {
 
 import CustomInput from '../../components/common/CustomInput';
 import CustomButton from '../../components/common/CustomButton';
+import { useLanguage } from '../../context/LanguageContext';
+
+const translations = {
+  en: {
+    title: 'Set Password',
+    description: 'Please enter and confirm your new password.',
+    password: 'Password',
+    passwordPlaceholder: 'Enter password',
+    confirm: 'Confirm Password',
+    confirmPlaceholder: 'Confirm password',
+    create: 'Create New Password',
+    error: 'Error',
+    success: 'Success',
+    fillFields: 'Fill in all fields.',
+    mismatch: 'Passwords do not match.',
+    shortPassword: 'Password must contain at least 8 characters.',
+    created: 'Password passed validation successfully.',
+  },
+  ru: {
+    title: 'Создать пароль',
+    description: 'Введите и подтвердите новый пароль.',
+    password: 'Пароль',
+    passwordPlaceholder: 'Введите пароль',
+    confirm: 'Подтвердите пароль',
+    confirmPlaceholder: 'Повторите пароль',
+    create: 'Создать новый пароль',
+    error: 'Ошибка',
+    success: 'Успешно',
+    fillFields: 'Заполните все поля.',
+    mismatch: 'Пароли не совпадают.',
+    shortPassword: 'Пароль должен содержать не менее 8 символов.',
+    created: 'Пароль успешно прошёл проверку.',
+  },
+  kk: {
+    title: 'Құпиясөз орнату',
+    description: 'Жаңа құпиясөзді енгізіп, растаңыз.',
+    password: 'Құпиясөз',
+    passwordPlaceholder: 'Құпиясөзді енгізіңіз',
+    confirm: 'Құпиясөзді растау',
+    confirmPlaceholder: 'Құпиясөзді қайталаңыз',
+    create: 'Жаңа құпиясөз жасау',
+    error: 'Қате',
+    success: 'Сәтті',
+    fillFields: 'Барлық өрістерді толтырыңыз.',
+    mismatch: 'Құпиясөздер сәйкес келмейді.',
+    shortPassword: 'Құпиясөз кемінде 8 таңбадан тұруы керек.',
+    created: 'Құпиясөз тексеруден сәтті өтті.',
+  },
+};
 
 type Props = {
   navigation: (screen: string) => void;
 };
 
 export default function PasswordScreen({ navigation }: Props) {
-
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
 
+  const { language } = useLanguage();
+  const t = translations[language];
+
   const createPassword = () => {
-    if (!password || !confirm) {
-      Alert.alert('Error', 'Fill in all fields');
+    if (!password.trim() || !confirm.trim()) {
+      Alert.alert(t.error, t.fillFields);
+      return;
+    }
+
+    if (password.length < 8) {
+      Alert.alert(t.error, t.shortPassword);
       return;
     }
 
     if (password !== confirm) {
-      Alert.alert('Error', 'Passwords do not match');
+      Alert.alert(t.error, t.mismatch);
       return;
     }
 
-    Alert.alert('Success', 'Password created successfully');
+    Alert.alert(t.success, t.created);
     navigation('login');
   };
 
   return (
     <View style={styles.container}>
-
       <TouchableOpacity onPress={() => navigation('signup')}>
         <Text style={styles.back}>‹</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Set Password</Text>
+      <Text style={styles.title}>{t.title}</Text>
 
       <Text style={styles.description}>
-        Please enter and confirm your new password.
+        {t.description}
       </Text>
 
       <CustomInput
-        title="Password"
-        placeholder="Enter password"
+        title={t.password}
+        placeholder={t.passwordPlaceholder}
         secure
         value={password}
         onChangeText={setPassword}
       />
 
       <CustomInput
-        title="Confirm Password"
-        placeholder="Confirm password"
+        title={t.confirm}
+        placeholder={t.confirmPlaceholder}
         secure
         value={confirm}
         onChangeText={setConfirm}
       />
 
       <CustomButton
-        title="Create New Password"
+        title={t.create}
         onPress={createPassword}
       />
-
     </View>
   );
 }

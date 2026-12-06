@@ -38,6 +38,9 @@ import NotificationSettingsScreen from './src/screens/profile/NotificationSettin
 import PasswordManagerScreen from './src/screens/profile/PasswordManagerScreen';
 import PrivacyPolicyScreen from './src/screens/profile/PrivacyPolicyScreen';
 import HelpCenterScreen from './src/screens/support/HelpCenterScreen';
+import PaymentMethodsScreen from './src/screens/profile/PaymentMethodsScreen';
+import FaqSupportScreen from './src/screens/support/FaqSupportScreen';
+import TelehealthCallScreen from './src/screens/support/TelehealthCallScreen';
 import MedicationTrackerScreen from './src/screens/health/MedicationTrackerScreen';
 import SkinDiaryScreen from './src/screens/health/SkinDiaryScreen';
 import RatingScreen from './src/screens/support/RatingScreen';
@@ -119,6 +122,9 @@ const routeMap: Record<string, string> = {
   passwordmanager: 'PasswordManager',
   privacypolicy: 'PrivacyPolicy',
   helpcenter: 'HelpCenter',
+  paymentmethods: 'PaymentMethods',
+  faqsupport: 'FaqSupport',
+  telehealthcall: 'TelehealthCall',
 
   medicationtracker: 'MedicationTracker',
   skindiary: 'SkinDiary',
@@ -251,6 +257,9 @@ export default function App() {
           <Stack.Screen name="PasswordManager" component={PasswordManagerScreen} />
           <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
           <Stack.Screen name="HelpCenter" component={HelpCenterScreen} />
+          <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
+          <Stack.Screen name="FaqSupport" component={FaqSupportScreen} />
+          <Stack.Screen name="TelehealthCall" component={TelehealthCallScreen} />
 
           {/* OTHER */}
           <Stack.Screen name="MedicationTracker" component={MedicationTrackerScreen} />

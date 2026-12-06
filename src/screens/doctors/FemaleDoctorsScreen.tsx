@@ -1,5 +1,6 @@
 
-import React, { useState } from 'react';
+import React from 'react';
+import { usePersistentState } from '../../hooks/usePersistentState';
 import { View, Text, ScrollView } from 'react-native';
 
 import DoctorHeader from '../../components/doctors/DoctorHeader';
@@ -9,7 +10,7 @@ import { doctors } from '../../data/doctors';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function FemaleDoctorsScreen({ navigation }: any) {
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', []);
 
   // Demo data: doctors 1 and 3 are assigned to this category.
   const femaleDoctors = doctors.filter((d) => [1, 3].includes(d.id));
@@ -33,6 +34,7 @@ export default function FemaleDoctorsScreen({ navigation }: any) {
             doctor={doctor}
             isFavorite={favorites.includes(doctor.id)}
             onFavorite={() => toggle(doctor.id)}
+            onInfo={() => navigation.navigate('DoctorInfo', { doctor })}
           />
         ))}
       </ScrollView>

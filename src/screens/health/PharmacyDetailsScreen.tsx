@@ -6,23 +6,46 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function PharmacyDetailsScreen() {
+  const { t } = useLanguage();
+
   const details = [
-    { label: 'Дәріхана атауы', value: 'Орталық дәріхана' },
-    { label: 'Мекенжайы', value: 'Алматы қаласы' },
-    { label: 'Жұмыс уақыты', value: '08:00 – 22:00' },
-    { label: 'Байланыс нөмірі', value: '+7 727 000 00 00' },
-    { label: 'Қызмет түрі', value: 'Дәрі-дәрмек сату және кеңес беру' },
-    { label: 'Қолжетімділігі', value: 'Күн сайын' },
+    {
+      label: t('pharmacyDetailsNameLabel'),
+      value: t('pharmacyDetailsName'),
+    },
+    {
+      label: t('pharmacyDetailsAddressLabel'),
+      value: t('pharmacyAddress'),
+    },
+    {
+      label: t('pharmacyDetailsHoursLabel'),
+      value: '08:00 – 22:00',
+    },
+    {
+      label: t('pharmacyDetailsPhoneLabel'),
+      value: t('pharmacyDetailsPhoneUnavailable'),
+    },
+    {
+      label: t('pharmacyDetailsServicesLabel'),
+      value: t('pharmacyDetailsServicesValue'),
+    },
+    {
+      label: t('pharmacyDetailsAvailabilityLabel'),
+      value: t('pharmacyDetailsAvailabilityValue'),
+    },
   ];
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Дәріхана туралы</Text>
+        <Text style={styles.headerTitle}>
+          {t('pharmacyDetailsTitle')}
+        </Text>
         <Text style={styles.subtitle}>
-          Дәріхананың толық мәліметтері
+          {t('pharmacyDetailsSubtitle')}
         </Text>
       </View>
 
@@ -31,23 +54,35 @@ export default function PharmacyDetailsScreen() {
           <View style={styles.mainIcon}>
             <Ionicons name="medkit-outline" size={36} color="#FFFFFF" />
           </View>
-          <Text style={styles.pharmacyName}>Орталық дәріхана</Text>
-          <Text style={styles.pharmacyType}>Медициналық дәріхана</Text>
+
+          <Text style={styles.pharmacyName}>
+            {t('pharmacyDetailsName')}
+          </Text>
+
+          <Text style={styles.pharmacyType}>
+            {t('pharmacyDetailsType')}
+          </Text>
+
           <View style={styles.statusBox}>
             <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Ашық</Text>
+            <Text style={styles.statusText}>
+              {t('pharmacyDetailsStatus')}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Негізгі ақпарат</Text>
+        <Text style={styles.sectionTitle}>
+          {t('pharmacyDetailsSection')}
+        </Text>
 
         <View style={styles.detailsCard}>
           {details.map((item, index) => (
-            <View key={index}>
+            <View key={item.label}>
               <View style={styles.detailRow}>
                 <Text style={styles.label}>{item.label}</Text>
                 <Text style={styles.value}>{item.value}</Text>
               </View>
+
               {index !== details.length - 1 && (
                 <View style={styles.divider} />
               )}
@@ -56,9 +91,13 @@ export default function PharmacyDetailsScreen() {
         </View>
 
         <View style={styles.infoCard}>
-          <Ionicons name="information-circle-outline" size={23} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={23}
+            color="#269B78"
+          />
           <Text style={styles.infoText}>
-            Бұл экрандағы мәліметтер — үлгі ақпарат. Нақты мекенжай мен жұмыс уақытын дәріханадан тексеріңіз.
+            {t('pharmacyDetailsNotice')}
           </Text>
         </View>
       </View>
@@ -111,6 +150,7 @@ const styles = StyleSheet.create({
     color: '#263B35',
     fontSize: 21,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
   pharmacyType: {
     color: '#8A9D95',
@@ -120,7 +160,7 @@ const styles = StyleSheet.create({
   statusBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E5F5EF',
+    backgroundColor: '#FFF4DF',
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 20,
@@ -130,12 +170,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#269B78',
+    backgroundColor: '#C58A25',
     marginRight: 7,
   },
   statusText: {
-    color: '#269B78',
-    fontSize: 13,
+    color: '#94651B',
+    fontSize: 12,
     fontWeight: 'bold',
   },
   sectionTitle: {

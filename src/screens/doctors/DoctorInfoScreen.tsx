@@ -1,13 +1,14 @@
-
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
 import DoctorHeader from '../../components/doctors/DoctorHeader';
 import BottomNavigation from '../../components/navigation/BottomNavigation';
+import { useLanguage } from '../../context/LanguageContext';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function DoctorInfoScreen({ route, navigation }: any) {
+  const { t } = useLanguage();
+
   const doctor = route?.params?.doctor || {
     name: 'Dr. Alexander Bennett, Ph.D.',
     specialty: 'Dermato-Genetics',
@@ -19,7 +20,7 @@ export default function DoctorInfoScreen({ route, navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <DoctorHeader title="Doctor Info" onBack={() => navigation?.goBack?.()} />
+      <DoctorHeader title={t('doctorInfo')} onBack={() => navigation?.goBack?.()} />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.profileCard}>
@@ -42,7 +43,7 @@ export default function DoctorInfoScreen({ route, navigation }: any) {
                 marginTop: 7,
               }}>
                 <Text style={{ color: '#FFFFFF', fontSize: 11 }}>
-                  ⭐ {doctor.rating}  ·  {doctor.reviews} reviews
+                  ⭐ {doctor.rating} · {doctor.reviews} {t('reviewsLabel')}
                 </Text>
               </View>
             </View>
@@ -53,62 +54,49 @@ export default function DoctorInfoScreen({ route, navigation }: any) {
               style={{ backgroundColor: '#365FF5', borderRadius: 15, padding: 9, flex: 1, alignItems: 'center' }}
               onPress={() => navigation.navigate('Chat')}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>Message</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>{t('message')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={{ backgroundColor: '#365FF5', borderRadius: 15, padding: 9, flex: 1, alignItems: 'center' }}
-              onPress={() => Alert.alert('Call', 'Doctor phone number is not available yet.')}
+              onPress={() => Alert.alert(t('callUnavailableTitle'), t('callUnavailableMessage'))}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>Call</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>{t('call')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={{ backgroundColor: '#365FF5', borderRadius: 15, padding: 9, flex: 1, alignItems: 'center' }}
               onPress={() => navigation.navigate('FavoriteDoctors')}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>Favorites</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 10 }}>{t('favorites')}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>About</Text>
+        <Text style={styles.sectionTitle}>{t('about')}</Text>
         <View style={{ paddingHorizontal: 17 }}>
-          <Text style={styles.description}>
-            Our medical specialist provides professional consultations
-            and personalized skin care recommendations. The doctor
-            focuses on diagnosis, prevention and modern treatment methods.
-          </Text>
+          <Text style={styles.description}>{t('doctorAboutText')}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Career Path</Text>
+        <Text style={styles.sectionTitle}>{t('careerPath')}</Text>
         <View style={{ paddingHorizontal: 17 }}>
-          <Text style={styles.description}>
-            Medical Education — University of Medical Sciences.
-          </Text>
-          <Text style={styles.description}>
-            Clinical Experience — Specialist Medical Center.
-          </Text>
-          <Text style={styles.description}>
-            Professional Development — Advanced Dermatology.
-          </Text>
+          <Text style={styles.description}>{t('educationText')}</Text>
+          <Text style={styles.description}>{t('experienceText')}</Text>
+          <Text style={styles.description}>{t('developmentText')}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Highlights</Text>
+        <Text style={styles.sectionTitle}>{t('highlights')}</Text>
         <View style={{ paddingHorizontal: 17 }}>
-          <Text style={styles.description}>
-            • Professional medical consultations
-          </Text>
-          <Text style={styles.description}>
-            • Individual patient care
-          </Text>
-          <Text style={styles.description}>
-            • Modern diagnostic approaches
-          </Text>
+          <Text style={styles.description}>• {t('highlightOne')}</Text>
+          <Text style={styles.description}>• {t('highlightTwo')}</Text>
+          <Text style={styles.description}>• {t('highlightThree')}</Text>
         </View>
 
-        <TouchableOpacity style={[styles.blueButton, { marginHorizontal: 17 }]} onPress={() => navigation.navigate('Calendar')}>
-          <Text style={styles.buttonText}>Book Appointment</Text>
+        <TouchableOpacity
+          style={[styles.blueButton, { marginHorizontal: 17 }]}
+          onPress={() => navigation.navigate('Calendar', { doctor })}
+        >
+          <Text style={styles.buttonText}>{t('bookAppointment')}</Text>
         </TouchableOpacity>
       </ScrollView>
 

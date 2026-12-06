@@ -94,12 +94,6 @@ export default function MyProfileScreen({ navigation }: any) {
           <Text style={{ textAlign: 'center', color: '#7181A5', marginTop: 4 }}>
             {phone} · {age} years
           </Text>
-          <Text style={{ textAlign: 'center', color: '#7181A5', marginTop: 6 }}>
-            {email}
-          </Text>
-          <Text style={{ textAlign: 'center', color: '#7181A5', marginTop: 4 }}>
-            {phone} · {age} years
-          </Text>
         </View>
 
         <View style={{ marginTop: 25 }}>

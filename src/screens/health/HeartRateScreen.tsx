@@ -6,61 +6,79 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function HeartRateScreen() {
+  const { t } = useLanguage();
+
+  const readings = [
+    {
+      id: 'morning',
+      title: t('heartScreenMorning'),
+      time: '08:00',
+      value: '72 bpm',
+      icon: 'sunny-outline' as const,
+    },
+    {
+      id: 'afternoon',
+      title: t('heartScreenAfternoon'),
+      time: '13:00',
+      value: '76 bpm',
+      icon: 'time-outline' as const,
+    },
+    {
+      id: 'evening',
+      title: t('heartScreenEvening'),
+      time: '20:00',
+      value: '74 bpm',
+      icon: 'moon-outline' as const,
+    },
+  ];
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <Text style={styles.title}>Heart Rate</Text>
-        <Text style={styles.subtitle}>Жүрек соғысы</Text>
+        <Text style={styles.title}>{t('heartScreenTitle')}</Text>
+        <Text style={styles.subtitle}>{t('heartScreenSubtitle')}</Text>
         <Text style={styles.description}>
-          Жүрек соғу жиілігін бақылау
+          {t('heartScreenDescription')}
         </Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.mainCard}>
           <Ionicons name="heart" size={45} color="#E85D75" />
+          <Text style={styles.currentLabel}>{t('heartScreenCurrent')}</Text>
           <Text style={styles.heartRate}>76</Text>
-          <Text style={styles.unit}>соғу / минут</Text>
+          <Text style={styles.unit}>{t('heartScreenUnit')}</Text>
           <View style={styles.status}>
-            <Text style={styles.statusText}>Қалыпты көрсеткіш</Text>
+            <Text style={styles.statusText}>{t('heartScreenNormal')}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Жүрек соғысы туралы</Text>
+        <Text style={styles.sectionTitle}>
+          {t('heartScreenHistory')}
+        </Text>
 
-        <View style={styles.card}>
-          <Ionicons name="sunny-outline" size={25} color="#269B78" />
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Таңертең</Text>
-            <Text style={styles.cardText}>08:00</Text>
+        {readings.map((reading) => (
+          <View style={styles.card} key={reading.id}>
+            <Ionicons name={reading.icon} size={25} color="#269B78" />
+            <View style={styles.info}>
+              <Text style={styles.cardTitle}>{reading.title}</Text>
+              <Text style={styles.cardText}>{reading.time}</Text>
+            </View>
+            <Text style={styles.value}>{reading.value}</Text>
           </View>
-          <Text style={styles.value}>72 bpm</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Ionicons name="time-outline" size={25} color="#269B78" />
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Түсте</Text>
-            <Text style={styles.cardText}>13:00</Text>
-          </View>
-          <Text style={styles.value}>76 bpm</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Ionicons name="moon-outline" size={25} color="#269B78" />
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Кешке</Text>
-            <Text style={styles.cardText}>20:00</Text>
-          </View>
-          <Text style={styles.value}>74 bpm</Text>
-        </View>
+        ))}
 
         <View style={styles.tipCard}>
-          <Ionicons name="information-circle-outline" size={25} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={25}
+            color="#269B78"
+          />
           <Text style={styles.tip}>
-            Бұл мысал ретінде берілген деректер. Нақты көрсеткіштерді медициналық құрылғы арқылы тексеріңіз.
+            {t('heartScreenSampleNotice')}
           </Text>
         </View>
       </View>
@@ -105,11 +123,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 25,
   },
+  currentLabel: {
+    fontSize: 13,
+    color: '#789087',
+    marginTop: 12,
+  },
   heartRate: {
     fontSize: 55,
     fontWeight: 'bold',
     color: '#263B35',
-    marginTop: 10,
+    marginTop: 5,
   },
   unit: {
     fontSize: 15,

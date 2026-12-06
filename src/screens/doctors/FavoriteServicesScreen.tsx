@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ import { services } from '../../data/services';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function FavoriteServicesScreen({ navigation }: any) {
-  const [selected, setSelected] = usePersistentState<number[]>('favoriteServices', [1, 2, 3, 4, 5]);
+  const [selected, setSelected] = usePersistentState<number[]>('favoriteServices', []);
 
   const toggle = (id: number) => {
     setSelected((old) =>

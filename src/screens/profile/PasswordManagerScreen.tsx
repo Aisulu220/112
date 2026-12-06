@@ -1,6 +1,4 @@
-
 import React, { useState } from 'react';
-
 import {
   View,
   Text,
@@ -10,13 +8,66 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-
 import { Ionicons } from '@expo/vector-icons';
-
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import { profileStyles as styles } from '../../styles/profileStyles';
+import { useLanguage } from '../../context/LanguageContext';
+
+const translations = {
+  en: {
+    title: 'Password Manager',
+    current: 'Current Password',
+    newPassword: 'New Password',
+    confirm: 'Confirm New Password',
+    placeholder: 'Enter password',
+    forgot: 'Forgot Password?',
+    change: 'Change Password',
+    error: 'Error',
+    success: 'Success',
+    complete: 'Please complete all fields.',
+    minLength: 'New password must be at least 8 characters.',
+    mismatch: 'Passwords do not match.',
+    same: 'New password must be different from the current password.',
+    demo: 'Password change request completed in demo mode. No actual password was changed.',
+  },
+  ru: {
+    title: 'Менеджер паролей',
+    current: 'Текущий пароль',
+    newPassword: 'Новый пароль',
+    confirm: 'Подтвердите новый пароль',
+    placeholder: 'Введите пароль',
+    forgot: 'Забыли пароль?',
+    change: 'Изменить пароль',
+    error: 'Ошибка',
+    success: 'Успешно',
+    complete: 'Пожалуйста, заполните все поля.',
+    minLength: 'Новый пароль должен содержать не менее 8 символов.',
+    mismatch: 'Пароли не совпадают.',
+    same: 'Новый пароль должен отличаться от текущего.',
+    demo: 'Запрос на изменение пароля выполнен в демо-режиме. Пароль фактически не изменён.',
+  },
+  kk: {
+    title: 'Құпиясөзді басқару',
+    current: 'Қазіргі құпиясөз',
+    newPassword: 'Жаңа құпиясөз',
+    confirm: 'Жаңа құпиясөзді растау',
+    placeholder: 'Құпиясөзді енгізіңіз',
+    forgot: 'Құпиясөзді ұмыттыңыз ба?',
+    change: 'Құпиясөзді өзгерту',
+    error: 'Қате',
+    success: 'Сәтті',
+    complete: 'Барлық өрісті толтырыңыз.',
+    minLength: 'Жаңа құпиясөз кемінде 8 таңбадан тұруы керек.',
+    mismatch: 'Құпиясөздер сәйкес келмейді.',
+    same: 'Жаңа құпиясөз қазіргі құпиясөзден өзгеше болуы керек.',
+    demo: 'Құпиясөзді өзгерту сұранысы демо режимінде орындалды. Нақты құпиясөз өзгертілген жоқ.',
+  },
+};
 
 export default function PasswordManagerScreen({ navigation }: any) {
+  const { language } = useLanguage();
+  const t = translations[language];
+
   const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -26,29 +77,34 @@ export default function PasswordManagerScreen({ navigation }: any) {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const changePassword = () => {
-    if (!current || !password || !confirm) {
-      Alert.alert('Error', 'Please complete all fields.');
+    if (!current.trim() || !password.trim() || !confirm.trim()) {
+      Alert.alert(t.error, t.complete);
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert('Error', 'New password must be at least 8 characters.');
+      Alert.alert(t.error, t.minLength);
       return;
     }
 
     if (password !== confirm) {
-      Alert.alert('Error', 'Passwords do not match.');
+      Alert.alert(t.error, t.mismatch);
       return;
     }
 
-    Alert.alert(
-      'Success',
-      'Password change request completed in demo mode.'
-    );
+    if (password === current) {
+      Alert.alert(t.error, t.same);
+      return;
+    }
+
+    Alert.alert(t.success, t.demo);
 
     setCurrent('');
     setPassword('');
     setConfirm('');
+    setShowCurrent(false);
+    setShowPassword(false);
+    setShowConfirm(false);
   };
 
   const passwordField = (
@@ -58,26 +114,35 @@ export default function PasswordManagerScreen({ navigation }: any) {
     visible: boolean,
     toggle: () => void
   ) => (
-    <View>
+    <View style={{ marginBottom: 14 }}>
       <Text style={styles.label}>{label}</Text>
 
-      <View style={{
-        height: 43,
-        backgroundColor: '#EDF1FF',
-        borderRadius: 12,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 12,
-      }}>
+      <View
+        style={{
+          height: 43,
+          backgroundColor: '#EDF1FF',
+          borderRadius: 12,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 12,
+        }}
+      >
         <TextInput
           value={value}
           onChangeText={setter}
           secureTextEntry={!visible}
           style={{ flex: 1, color: '#34446D', fontSize: 13 }}
-          placeholder="Enter password"
+          placeholder={t.placeholder}
+          placeholderTextColor="#8292BE"
+          autoCapitalize="none"
+          autoCorrect={false}
         />
 
-        <TouchableOpacity onPress={toggle}>
+        <TouchableOpacity
+          onPress={toggle}
+          accessibilityRole="button"
+          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+        >
           <Ionicons
             name={visible ? 'eye-outline' : 'eye-off-outline'}
             size={19}
@@ -91,42 +156,42 @@ export default function PasswordManagerScreen({ navigation }: any) {
   return (
     <SafeAreaView style={styles.container}>
       <ProfileHeader
-        title="Password Manager"
+        title={t.title}
         onBack={() => navigation.goBack()}
       />
 
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         {passwordField(
-          'Current Password',
+          t.current,
           current,
           setCurrent,
           showCurrent,
-          () => setShowCurrent(!showCurrent)
+          () => setShowCurrent((previous) => !previous)
         )}
 
         <TouchableOpacity
           onPress={() => navigation.navigate('ForgotPassword')}
-          style={{ alignSelf: 'flex-end', marginTop: 7 }}
+          style={{ alignSelf: 'flex-end', marginTop: -7, marginBottom: 15 }}
         >
           <Text style={{ color: '#365FF5', fontSize: 11 }}>
-            Forgot Password?
+            {t.forgot}
           </Text>
         </TouchableOpacity>
 
         {passwordField(
-          'New Password',
+          t.newPassword,
           password,
           setPassword,
           showPassword,
-          () => setShowPassword(!showPassword)
+          () => setShowPassword((previous) => !previous)
         )}
 
         {passwordField(
-          'Confirm New Password',
+          t.confirm,
           confirm,
           setConfirm,
           showConfirm,
-          () => setShowConfirm(!showConfirm)
+          () => setShowConfirm((previous) => !previous)
         )}
 
         <TouchableOpacity
@@ -134,7 +199,7 @@ export default function PasswordManagerScreen({ navigation }: any) {
           onPress={changePassword}
         >
           <Text style={styles.primaryButtonText}>
-            Change Password
+            {t.change}
           </Text>
         </TouchableOpacity>
       </ScrollView>

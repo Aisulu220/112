@@ -6,82 +6,104 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+
+const EVENTS = [
+  {
+    day: '08',
+    titleKey: 'healthCalendarAppointment',
+    descriptionKey: 'healthCalendarAppointmentDescription',
+    time: '10:30',
+    icon: 'person-outline' as const,
+  },
+  {
+    day: '10',
+    titleKey: 'healthCalendarBloodTest',
+    descriptionKey: 'healthCalendarBloodTestDescription',
+    time: '09:00',
+    icon: 'flask-outline' as const,
+  },
+  {
+    day: '14',
+    titleKey: 'healthCalendarMedication',
+    descriptionKey: 'healthCalendarMedicationDescription',
+    time: '08:00',
+    icon: 'medical-outline' as const,
+  },
+  {
+    day: '18',
+    titleKey: 'healthCalendarCheckup',
+    descriptionKey: 'healthCalendarCheckupDescription',
+    time: '11:00',
+    icon: 'clipboard-outline' as const,
+  },
+] as const;
+
+const WEEK_DAYS = [
+  'healthCalendarMon',
+  'healthCalendarTue',
+  'healthCalendarWed',
+  'healthCalendarThu',
+  'healthCalendarFri',
+  'healthCalendarSat',
+  'healthCalendarSun',
+] as const;
+
+const EVENT_DAYS = [8, 10, 14, 18];
 
 export default function HealthCalendarScreen() {
-  const events = [
-    {
-      day: '27',
-      month: 'Қараша',
-      title: 'Дәрігер қабылдауы',
-      time: '10:30',
-      description: 'Терапевтпен кездесу',
-      icon: 'person-outline' as const,
-    },
-    {
-      day: '29',
-      month: 'Қараша',
-      title: 'Қан талдауы',
-      time: '09:00',
-      description: 'Зертханалық тексеру',
-      icon: 'flask-outline' as const,
-    },
-    {
-      day: '03',
-      month: 'Желтоқсан',
-      title: 'Дәрі қабылдау',
-      time: '08:00',
-      description: 'Дәрумендерді қабылдау',
-      icon: 'medical-outline' as const,
-    },
-    {
-      day: '08',
-      month: 'Желтоқсан',
-      title: 'Денсаулық тексеруі',
-      time: '11:00',
-      description: 'Жалпы медициналық тексеріс',
-      icon: 'clipboard-outline' as const,
-    },
-  ];
+  const { t } = useLanguage();
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Денсаулық күнтізбесі</Text>
+        <Text style={styles.headerTitle}>{t('healthCalendarTitle')}</Text>
         <Text style={styles.subtitle}>
-          Маңызды медициналық оқиғаларды бақылаңыз
+          {t('healthCalendarSubtitle')}
         </Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.monthCard}>
           <View style={styles.monthHeader}>
-            <Text style={styles.monthTitle}>Қараша 2026</Text>
+            <Text style={styles.monthTitle}>
+              {t('healthCalendarMonth')}
+            </Text>
             <Ionicons name="calendar-outline" size={24} color="#269B78" />
           </View>
 
           <View style={styles.weekRow}>
-            {['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс'].map((day) => (
-              <Text key={day} style={styles.weekDay}>{day}</Text>
+            {WEEK_DAYS.map((key) => (
+              <Text key={key} style={styles.weekDay}>
+                {t(key)}
+              </Text>
             ))}
           </View>
 
           <View style={styles.daysGrid}>
-            {Array.from({ length: 30 }, (_, index) => {
+            {/* December 1, 2026 is Tuesday, so Monday is left empty. */}
+            <View style={styles.dayCell} />
+
+            {Array.from({ length: 31 }, (_, index) => {
               const day = index + 1;
-              const hasEvent = [27, 29].includes(day);
+              const hasEvent = EVENT_DAYS.includes(day);
 
               return (
                 <View key={day} style={styles.dayCell}>
-                  <View style={[
-                    styles.dayCircle,
-                    day === 26 && styles.today,
-                    hasEvent && styles.eventDay,
-                  ]}>
-                    <Text style={[
-                      styles.dayText,
-                      day === 26 && styles.todayText,
-                      hasEvent && styles.eventText,
-                    ]}>
+                  <View
+                    style={[
+                      styles.dayCircle,
+                      day === 7 && styles.today,
+                      hasEvent && styles.eventDay,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.dayText,
+                        day === 7 && styles.todayText,
+                        hasEvent && styles.eventText,
+                      ]}
+                    >
                       {day}
                     </Text>
                   </View>
@@ -92,18 +114,24 @@ export default function HealthCalendarScreen() {
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Алдағы оқиғалар</Text>
+        <Text style={styles.sectionTitle}>
+          {t('healthCalendarUpcoming')}
+        </Text>
 
-        {events.map((item, index) => (
-          <View style={styles.eventCard} key={index}>
+        {EVENTS.map((item) => (
+          <View style={styles.eventCard} key={item.day}>
             <View style={styles.dateBox}>
               <Text style={styles.dateDay}>{item.day}</Text>
-              <Text style={styles.dateMonth}>{item.month}</Text>
+              <Text style={styles.dateMonth}>
+                {t('healthCalendarDecember')}
+              </Text>
             </View>
 
             <View style={styles.eventInfo}>
-              <Text style={styles.eventTitle}>{item.title}</Text>
-              <Text style={styles.eventDescription}>{item.description}</Text>
+              <Text style={styles.eventTitle}>{t(item.titleKey)}</Text>
+              <Text style={styles.eventDescription}>
+                {t(item.descriptionKey)}
+              </Text>
               <View style={styles.timeRow}>
                 <Ionicons name="time-outline" size={15} color="#269B78" />
                 <Text style={styles.timeText}>{item.time}</Text>
@@ -115,9 +143,13 @@ export default function HealthCalendarScreen() {
         ))}
 
         <View style={styles.noteCard}>
-          <Ionicons name="information-circle-outline" size={22} color="#269B78" />
+          <Ionicons
+            name="information-circle-outline"
+            size={22}
+            color="#269B78"
+          />
           <Text style={styles.note}>
-            Күнтізбедегі кездесулер — үлгі ақпарат. Өз жоспарларыңызға сәйкес өзгертіңіз.
+            {t('healthCalendarSampleNotice')}
           </Text>
         </View>
       </View>

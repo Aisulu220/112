@@ -4,6 +4,9 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  TouchableOpacity,
+  Linking,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -37,7 +40,9 @@ export default function EmergencyContactsScreen() {
             <Text style={styles.cardTitle}>Жедел жәрдем</Text>
             <Text style={styles.cardText}>Медициналық көмек</Text>
           </View>
-          <Text style={styles.number}>103</Text>
+          <TouchableOpacity onPress={() => Linking.openURL("tel:103").catch(() => Alert.alert("Қате", "Қоңырау шалу мүмкін болмады."))}>
+            <Text style={styles.number}>103</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.card}>
@@ -48,7 +53,9 @@ export default function EmergencyContactsScreen() {
             <Text style={styles.cardTitle}>Полиция</Text>
             <Text style={styles.cardText}>Қауіпсіздік қызметі</Text>
           </View>
-          <Text style={styles.number}>102</Text>
+          <TouchableOpacity onPress={() => Linking.openURL("tel:102").catch(() => Alert.alert("Қате", "Қоңырау шалу мүмкін болмады."))}>
+            <Text style={styles.number}>102</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.card}>
@@ -59,7 +66,9 @@ export default function EmergencyContactsScreen() {
             <Text style={styles.cardTitle}>Өрт сөндіру қызметі</Text>
             <Text style={styles.cardText}>Өрт және құтқару</Text>
           </View>
-          <Text style={styles.number}>101</Text>
+          <TouchableOpacity onPress={() => Linking.openURL("tel:101").catch(() => Alert.alert("Қате", "Қоңырау шалу мүмкін болмады."))}>
+            <Text style={styles.number}>101</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.card}>
@@ -70,7 +79,9 @@ export default function EmergencyContactsScreen() {
             <Text style={styles.cardTitle}>Бірыңғай шұғыл қызмет</Text>
             <Text style={styles.cardText}>Төтенше жағдайлар</Text>
           </View>
-          <Text style={styles.number}>112</Text>
+          <TouchableOpacity onPress={() => Linking.openURL("tel:112").catch(() => Alert.alert("Қате", "Қоңырау шалу мүмкін болмады."))}>
+            <Text style={styles.number}>112</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.tipCard}>
