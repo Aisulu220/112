@@ -6,89 +6,121 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../context/LanguageContext';
+
+const reviews = [
+  {
+    name: 'Айдана С.',
+    rating: 5,
+    text: {
+      kk: 'Дәрігер өте жақсы қабылдады. Барлығын түсінікті түсіндірді.',
+      ru: 'Врач отлично провёл приём. Всё понятно объяснил.',
+      en: 'The doctor was very attentive and explained everything clearly.',
+    },
+  },
+  {
+    name: 'Мадина К.',
+    rating: 5,
+    text: {
+      kk: 'Қызмет көрсету сапасы ұнады. Рақмет!',
+      ru: 'Мне понравилось качество обслуживания. Спасибо!',
+      en: 'I liked the quality of service. Thank you!',
+    },
+  },
+  {
+    name: 'Нұрлан А.',
+    rating: 4,
+    text: {
+      kk: 'Қабылдау жақсы өтті. Дәрігер мұқият қарады.',
+      ru: 'Приём прошёл хорошо. Врач был внимателен.',
+      en: 'The appointment went well. The doctor was attentive.',
+    },
+  },
+];
 
 export default function DoctorReviewsScreen() {
+  const { language } = useLanguage();
+
+  const lang = language === 'kk' || language === 'ru' ? language : 'en';
+
+  const translations = {
+    kk: {
+      title: 'Дәрігерлер пікірлері',
+      subtitle: 'Пациенттердің бағалары мен пікірлері',
+      description: 'Дәрігерлер туралы пікірлер',
+      average: 'Орташа баға',
+      section: 'Пациенттердің пікірлері',
+      sample: 'Пікірлер мен бағалар әзірге үлгі ретінде берілген.',
+    },
+    ru: {
+      title: 'Отзывы о врачах',
+      subtitle: 'Оценки и отзывы пациентов',
+      description: 'Мнения о работе врачей',
+      average: 'Средняя оценка',
+      section: 'Отзывы пациентов',
+      sample: 'Отзывы и оценки пока представлены в демонстрационных целях.',
+    },
+    en: {
+      title: 'Doctor Reviews',
+      subtitle: 'Patient ratings and feedback',
+      description: 'What patients say about doctors',
+      average: 'Average rating',
+      section: 'Patient Reviews',
+      sample: 'Reviews and ratings are currently provided as sample content.',
+    },
+  };
+
+  const text = translations[lang];
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Doctor Reviews</Text>
-        <Text style={styles.subtitle}>Дәрігерлер туралы пікірлер</Text>
-        <Text style={styles.description}>
-          Дәрігерлердің бағалары мен пікірлері
-        </Text>
+        <Text style={styles.title}>{text.title}</Text>
+        <Text style={styles.subtitle}>{text.subtitle}</Text>
+        <Text style={styles.description}>{text.description}</Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.mainCard}>
           <Ionicons name="star" size={42} color="#F2B544" />
           <Text style={styles.rating}>4.9 / 5.0</Text>
-          <Text style={styles.mainText}>Орташа баға</Text>
+          <Text style={styles.mainText}>{text.average}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Дәрігерлер пікірлері</Text>
+        <Text style={styles.sectionTitle}>{text.section}</Text>
 
-        <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Ionicons name="person" size={25} color="#269B78" />
-          </View>
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Айдана С.</Text>
-            <View style={styles.stars}>
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
+        {reviews.map((review) => (
+          <View key={review.name} style={styles.card}>
+            <View style={styles.avatar}>
+              <Ionicons name="person" size={25} color="#269B78" />
             </View>
-            <Text style={styles.review}>
-              Дәрігер өте жақсы қабылдады. Барлығын түсінікті түсіндірді.
-            </Text>
-          </View>
-        </View>
 
-        <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Ionicons name="person" size={25} color="#269B78" />
-          </View>
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Мадина К.</Text>
-            <View style={styles.stars}>
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-            </View>
-            <Text style={styles.review}>
-              Қызмет көрсету сапасы ұнады. Рақмет!
-            </Text>
-          </View>
-        </View>
+            <View style={styles.info}>
+              <Text style={styles.cardTitle}>{review.name}</Text>
 
-        <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Ionicons name="person" size={25} color="#269B78" />
-          </View>
-          <View style={styles.info}>
-            <Text style={styles.cardTitle}>Нұрлан А.</Text>
-            <View style={styles.stars}>
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star" size={14} color="#F2B544" />
-              <Ionicons name="star-outline" size={14} color="#F2B544" />
+              <View style={styles.stars}>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Ionicons
+                    key={index}
+                    name={index < review.rating ? 'star' : 'star-outline'}
+                    size={14}
+                    color="#F2B544"
+                  />
+                ))}
+              </View>
+
+              <Text style={styles.review}>{review.text[lang]}</Text>
             </View>
-            <Text style={styles.review}>
-              Қабылдау жақсы өтті. Дәрігер мұқият қарады.
-            </Text>
           </View>
-        </View>
+        ))}
 
         <View style={styles.tipCard}>
-          <Ionicons name="information-circle-outline" size={24} color="#269B78" />
-          <Text style={styles.tip}>
-            Пікірлер мен бағалар әзірге үлгі ретінде берілген.
-          </Text>
+          <Ionicons
+            name="information-circle-outline"
+            size={24}
+            color="#269B78"
+          />
+          <Text style={styles.tip}>{text.sample}</Text>
         </View>
       </View>
     </ScrollView>

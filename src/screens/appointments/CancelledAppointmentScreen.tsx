@@ -20,6 +20,9 @@ const translations = {
     weather: 'Weather Conditions',
     work: 'Unexpected Work',
     other: 'Others',
+    doctor: 'Doctor',
+    reBook: 'Book again',
+    back: 'Go back',
   },
   ru: {
     reason: 'Причина:',
@@ -30,6 +33,9 @@ const translations = {
     weather: 'Погодные условия',
     work: 'Неожиданная работа',
     other: 'Другое',
+    doctor: 'Врач',
+    reBook: 'Записаться снова',
+    back: 'Назад',
   },
   kk: {
     reason: 'Себебі:',
@@ -40,6 +46,9 @@ const translations = {
     weather: 'Ауа райы жағдайлары',
     work: 'Күтпеген жұмыс',
     other: 'Басқа себеп',
+    doctor: 'Дәрігер',
+    reBook: 'Қайта жазылу',
+    back: 'Артқа',
   },
 };
 
@@ -68,93 +77,141 @@ export default function CancelledAppointmentScreen({ navigation }: any) {
     }
   };
 
+  const renderAppointment = ({ item }: any) => {
+    const doctorName = String(item.doctor || tr.doctor);
+    const initials = doctorName
+      .replace(/^Dr\.\s*/i, '')
+      .trim()
+      .slice(0, 2)
+      .toUpperCase();
+
+    return (
+      <View style={styles.card}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {initials || 'DR'}
+          </Text>
+        </View>
+
+        <View style={styles.info}>
+          <Text style={styles.doctorName}>{doctorName}</Text>
+
+          <Text style={styles.specialty}>
+            {item.specialty || ''}
+          </Text>
+
+          <Text style={styles.cancelDetail}>
+            📅 {item.date || '—'} · {item.time || '—'}
+          </Text>
+
+          <Text style={styles.cancelDetail}>
+            {tr.reason} {getReasonLabel(item.cancelReason)}
+          </Text>
+
+          {item.cancelComment ? (
+            <Text style={styles.cancelDetail}>
+              {tr.comment} {item.cancelComment}
+            </Text>
+          ) : null}
+
+          <TouchableOpacity
+            style={styles.rebookBtn}
+            activeOpacity={0.75}
+            onPress={() =>
+              navigation?.navigate?.('Schedule', {
+                appointment: item,
+              })
+            }
+          >
+            <Text style={styles.rebookBtnText}>
+              {tr.reBook}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation?.goBack?.()}>
+        <TouchableOpacity
+          onPress={() => navigation?.goBack?.()}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={tr.back}
+        >
           <Text style={styles.backBtn}>{'<'}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.title}>{t('appointmentsTitle')}</Text>
+        <Text style={styles.title}>
+          {t('appointmentsTitle')}
+        </Text>
 
-        <View style={{ width: 20 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <View style={styles.tabsRow}>
         <TouchableOpacity
           style={styles.tabInactive}
-          onPress={() => navigation?.navigate?.('UpcomingAppointment')}
+          activeOpacity={0.75}
+          onPress={() =>
+            navigation?.navigate?.('UpcomingAppointment')
+          }
         >
-          <Text style={styles.tabInactiveText}>{t('upcoming')}</Text>
+          <Text style={styles.tabInactiveText}>
+            {t('upcoming')}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.tabInactive}
-          onPress={() => navigation?.navigate?.('AllAppointment')}
+          activeOpacity={0.75}
+          onPress={() =>
+            navigation?.navigate?.('AllAppointment')
+          }
         >
-          <Text style={styles.tabInactiveText}>{t('completed')}</Text>
+          <Text style={styles.tabInactiveText}>
+            {t('completed')}
+          </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.tabActive}>
-          <Text style={styles.tabActiveText}>{t('cancelled')}</Text>
+        <TouchableOpacity
+          style={styles.tabActive}
+          activeOpacity={1}
+          accessibilityRole="button"
+          accessibilityState={{ selected: true }}
+        >
+          <Text style={styles.tabActiveText}>
+            {t('cancelled')}
+          </Text>
         </TouchableOpacity>
       </View>
 
       <FlatList
         data={cancelledAppointments}
         keyExtractor={item => String(item.id)}
+        renderItem={renderAppointment}
         contentContainerStyle={[
           styles.list,
           cancelledAppointments.length === 0 && styles.emptyList,
         ]}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>{tr.noAppointments}</Text>
+          <Text style={styles.emptyText}>
+            {tr.noAppointments}
+          </Text>
         }
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {item.doctor.replace('Dr. ', '').slice(0, 2).toUpperCase()}
-              </Text>
-            </View>
-
-            <View style={styles.info}>
-              <Text style={styles.doctorName}>{item.doctor}</Text>
-
-              <Text style={styles.specialty}>{item.specialty}</Text>
-
-              <Text style={styles.cancelDetail}>
-                📅 {item.date} · {item.time}
-              </Text>
-
-              <Text style={styles.cancelDetail}>
-                {tr.reason} {getReasonLabel(item.cancelReason)}
-              </Text>
-
-              {item.cancelComment ? (
-                <Text style={styles.cancelDetail}>
-                  {tr.comment} {item.cancelComment}
-                </Text>
-              ) : null}
-
-              <TouchableOpacity
-                style={styles.reviewBtn}
-                onPress={() =>
-                  navigation?.navigate?.('Review', { doctor: item.doctor })
-                }
-              >
-                <Text style={styles.reviewBtnText}>{t('addReview')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
+        showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -162,8 +219,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  backBtn: { fontSize: 20, color: '#2260FF', fontWeight: '700' },
-  title: { fontSize: 18, fontWeight: '700', color: '#2260FF' },
+  backBtn: {
+    fontSize: 20,
+    color: '#2260FF',
+    fontWeight: '700',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  headerSpacer: {
+    width: 20,
+  },
   tabsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -178,7 +246,11 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
   },
-  tabActiveText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  tabActiveText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
   tabInactive: {
     flex: 1,
     backgroundColor: '#CAD6FF',
@@ -186,8 +258,16 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
   },
-  tabInactiveText: { color: '#2260FF', fontSize: 12, fontWeight: '600' },
-  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  tabInactiveText: {
+    color: '#2260FF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  list: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    gap: 12,
+  },
   emptyList: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -214,18 +294,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: '#2260FF', fontWeight: '800', fontSize: 15 },
-  info: { flex: 1 },
-  doctorName: { fontSize: 14, fontWeight: '700', color: '#2260FF' },
-  specialty: { fontSize: 12, color: '#374151', marginTop: 2 },
-  cancelDetail: { fontSize: 11, color: '#667085', marginTop: 4 },
-  reviewBtn: {
+  avatarText: {
+    color: '#2260FF',
+    fontWeight: '800',
+    fontSize: 15,
+  },
+  info: {
+    flex: 1,
+  },
+  doctorName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#2260FF',
+  },
+  specialty: {
+    fontSize: 12,
+    color: '#374151',
+    marginTop: 2,
+  },
+  cancelDetail: {
+    fontSize: 11,
+    color: '#667085',
+    marginTop: 4,
+  },
+  rebookBtn: {
     alignSelf: 'flex-start',
     backgroundColor: '#2260FF',
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 14,
     marginTop: 8,
   },
-  reviewBtnText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
+  rebookBtnText: {
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
 });

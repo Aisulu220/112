@@ -8,6 +8,9 @@ import {
   SafeAreaView,
   Alert,
   StatusBar,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../context/LanguageContext';
@@ -24,6 +27,7 @@ const translations = {
     invalidMessage: 'Please enter a valid email address.',
     receivedTitle: 'Request received',
     receivedMessage: 'Password reset requires a connected email service. This feature is not connected yet.',
+    back: 'Go back',
   },
   ru: {
     title: 'Забыли пароль?',
@@ -36,6 +40,7 @@ const translations = {
     invalidMessage: 'Пожалуйста, введите правильный адрес электронной почты.',
     receivedTitle: 'Запрос принят',
     receivedMessage: 'Для восстановления пароля необходимо подключить почтовый сервис. Эта функция пока не подключена.',
+    back: 'Назад',
   },
   kk: {
     title: 'Құпиясөзді ұмыттыңыз ба?',
@@ -48,13 +53,17 @@ const translations = {
     invalidMessage: 'Дұрыс электрондық пошта мекенжайын енгізіңіз.',
     receivedTitle: 'Сұраныс қабылданды',
     receivedMessage: 'Құпиясөзді қалпына келтіру үшін пошта қызметін қосу қажет. Бұл функция әзірге қосылмаған.',
+    back: 'Артқа',
   },
 };
 
 export default function ForgotPasswordScreen({ navigation }: any) {
   const [email, setEmail] = useState('');
+
   const { language } = useLanguage();
-  const t = translations[language];
+  const t =
+    translations[language as keyof typeof translations] ??
+    translations.en;
 
   const handleReset = () => {
     const trimmedEmail = email.trim();
@@ -72,42 +81,72 @@ export default function ForgotPasswordScreen({ navigation }: any) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>
-        <Ionicons name="arrow-back" size={24} color="#263B70" />
-      </TouchableOpacity>
+      <KeyboardAvoidingView
+        style={styles.keyboard}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          <TouchableOpacity
+            style={styles.back}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel={t.back}
+          >
+            <Ionicons name="arrow-back" size={24} color="#263B70" />
+          </TouchableOpacity>
 
-      <View style={styles.content}>
-        <View style={styles.iconBox}>
-          <Ionicons name="lock-closed-outline" size={42} color="#365FF5" />
-        </View>
+          <View style={styles.content}>
+            <View style={styles.iconBox}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={42}
+                color="#365FF5"
+              />
+            </View>
 
-        <Text style={styles.title}>{t.title}</Text>
+            <Text style={styles.title}>{t.title}</Text>
 
-        <Text style={styles.description}>
-          {t.description}
-        </Text>
+            <Text style={styles.description}>
+              {t.description}
+            </Text>
 
-        <Text style={styles.label}>{t.email}</Text>
+            <Text style={styles.label}>{t.email}</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder={t.placeholder}
-          placeholderTextColor="#9AA7C2"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
+            <TextInput
+              style={styles.input}
+              placeholder={t.placeholder}
+              placeholderTextColor="#9AA7C2"
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              returnKeyType="done"
+              onSubmitEditing={handleReset}
+              accessibilityLabel={t.email}
+            />
 
-        <TouchableOpacity style={styles.button} onPress={handleReset}>
-          <Text style={styles.buttonText}>{t.reset}</Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleReset}
+              accessibilityRole="button"
+            >
+              <Text style={styles.buttonText}>{t.reset}</Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.login}>{t.login}</Text>
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+            >
+              <Text style={styles.login}>{t.login}</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -117,14 +156,21 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F8FF',
   },
+  keyboard: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
   back: {
     margin: 22,
+    alignSelf: 'flex-start',
   },
   content: {
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 28,
-    marginTop: -60,
+    paddingVertical: 30,
   },
   iconBox: {
     width: 90,

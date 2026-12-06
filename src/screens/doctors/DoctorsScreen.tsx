@@ -19,10 +19,15 @@ import { doctors } from '../../data/doctors';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
 export default function DoctorsScreen({ navigation }: any) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('A–Z');
   const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', []);
+
+  const title =
+    language === 'kk' ? 'Дәрігерлер' :
+    language === 'ru' ? 'Врачи' :
+    'Doctors';
 
   const filtered = doctors
     .filter((doctor) =>
@@ -51,7 +56,7 @@ export default function DoctorsScreen({ navigation }: any) {
   return (
     <View style={styles.container}>
       <DoctorHeader
-        title="Doctors"
+        title={title}
         onBack={() => navigation?.goBack?.()}
       />
 

@@ -1,6 +1,6 @@
-
 import React from 'react';
 import { usePersistentState } from '../../hooks/usePersistentState';
+import { useLanguage } from '../../context/LanguageContext';
 import { View, Text, ScrollView } from 'react-native';
 
 import DoctorHeader from '../../components/doctors/DoctorHeader';
@@ -9,11 +9,32 @@ import BottomNavigation from '../../components/navigation/BottomNavigation';
 import { doctors } from '../../data/doctors';
 import { doctorStyles as styles } from '../../styles/doctorStyles';
 
-export default function MaleDoctorsScreen({ navigation }: any) {
-  const [favorites, setFavorites] = usePersistentState<number[]>('favoriteDoctors', []);
+const translations = {
+  kk: {
+    male: 'Ер дәрігерлер',
+    sectionTitle: 'Ер дәрігерлер',
+  },
+  ru: {
+    male: 'Мужчины-врачи',
+    sectionTitle: 'Мужчины-врачи',
+  },
+  en: {
+    male: 'Male',
+    sectionTitle: 'Male Doctors',
+  },
+};
 
-  // Demo data: doctors 2 and 4 are assigned to this category.
-  const maleDoctors = doctors.filter((d) => [2, 4].includes(d.id));
+export default function MaleDoctorsScreen({ navigation }: any) {
+  const { language } = useLanguage();
+  const lang =
+    translations[language as keyof typeof translations] || translations.en;
+
+  const [favorites, setFavorites] = usePersistentState<number[]>(
+    'favoriteDoctors',
+    []
+  );
+
+  const maleDoctors = doctors.filter((doctor) => [2, 4].includes(doctor.id));
 
   const toggle = (id: number) => {
     setFavorites((old) =>
@@ -23,9 +44,12 @@ export default function MaleDoctorsScreen({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <DoctorHeader title="Male" onBack={() => navigation?.goBack?.()} />
+      <DoctorHeader
+        title={lang.male}
+        onBack={() => navigation?.goBack?.()}
+      />
 
-      <Text style={styles.sectionTitle}>Male Doctors</Text>
+      <Text style={styles.sectionTitle}>{lang.sectionTitle}</Text>
 
       <ScrollView contentContainerStyle={styles.content}>
         {maleDoctors.map((doctor) => (
@@ -34,7 +58,9 @@ export default function MaleDoctorsScreen({ navigation }: any) {
             doctor={doctor}
             isFavorite={favorites.includes(doctor.id)}
             onFavorite={() => toggle(doctor.id)}
-            onInfo={() => navigation.navigate('DoctorInfo', { doctor })}
+            onInfo={() =>
+              navigation?.navigate?.('DoctorInfo', { doctor })
+            }
           />
         ))}
       </ScrollView>

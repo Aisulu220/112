@@ -1,4 +1,3 @@
-
 export type AppointmentStatus =
   | 'Complete'
   | 'Upcoming'
@@ -14,6 +13,10 @@ export type Appointment = {
   initials: string;
   cancelReason?: string;
   cancelComment?: string;
+  patientType?: 'Yourself' | 'Another Person';
+  age?: string;
+  gender?: 'Male' | 'Female' | 'Other';
+  problemText?: string;
 };
 
 export type AppointmentScreenType =

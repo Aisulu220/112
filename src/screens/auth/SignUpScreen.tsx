@@ -5,6 +5,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 
 import CustomInput from '../../components/common/CustomInput';
@@ -82,14 +85,21 @@ export default function SignUpScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
 
   const { language } = useLanguage();
-  const t = translations[language];
+  const t =
+    translations[language as keyof typeof translations] ??
+    translations.en;
 
   const signup = () => {
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedPhone = phone.trim();
 
-    if (!trimmedName || !trimmedEmail || !trimmedPhone || !password.trim()) {
+    if (
+      !trimmedName ||
+      !trimmedEmail ||
+      !trimmedPhone ||
+      !password.trim()
+    ) {
       Alert.alert(t.error, t.fillFields);
       return;
     }
@@ -117,65 +127,80 @@ export default function SignUpScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() => navigation('welcome')}>
-        <Text style={styles.back}>‹</Text>
-      </TouchableOpacity>
+    <KeyboardAvoidingView
+      style={styles.keyboard}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TouchableOpacity
+          onPress={() => navigation('welcome')}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Text style={styles.back}>‹</Text>
+        </TouchableOpacity>
 
-      <Text style={styles.title}>{t.title}</Text>
+        <Text style={styles.title}>{t.title}</Text>
 
-      <View style={styles.form}>
-        <CustomInput
-          title={t.name}
-          placeholder={t.namePlaceholder}
-          value={name}
-          onChangeText={setName}
-        />
+        <View style={styles.form}>
+          <CustomInput
+            title={t.name}
+            placeholder={t.namePlaceholder}
+            value={name}
+            onChangeText={setName}
+          />
 
-        <CustomInput
-          title={t.email}
-          placeholder={t.emailPlaceholder}
-          value={email}
-          onChangeText={setEmail}
-        />
+          <CustomInput
+            title={t.email}
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChangeText={setEmail}
+          />
 
-        <CustomInput
-          title={t.phone}
-          placeholder={t.phonePlaceholder}
-          value={phone}
-          onChangeText={setPhone}
-        />
+          <CustomInput
+            title={t.phone}
+            placeholder={t.phonePlaceholder}
+            value={phone}
+            onChangeText={setPhone}
+          />
 
-        <CustomInput
-          title={t.password}
-          placeholder={t.passwordPlaceholder}
-          secure
-          value={password}
-          onChangeText={setPassword}
-        />
+          <CustomInput
+            title={t.password}
+            placeholder={t.passwordPlaceholder}
+            secure
+            value={password}
+            onChangeText={setPassword}
+          />
 
-        <CustomButton
-          title={t.signup}
-          onPress={signup}
-        />
+          <CustomButton
+            title={t.signup}
+            onPress={signup}
+          />
 
-        <Text style={styles.bottom}>
-          {t.haveAccount}{' '}
-          <Text
-            style={styles.link}
-            onPress={() => navigation('login')}
-          >
-            {t.login}
+          <Text style={styles.bottom}>
+            {t.haveAccount}{' '}
+            <Text
+              style={styles.link}
+              onPress={() => navigation('login')}
+            >
+              {t.login}
+            </Text>
           </Text>
-        </Text>
-      </View>
-    </View>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  keyboard: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
     backgroundColor: '#FFFFFF',
     padding: 25,
     paddingTop: 55,

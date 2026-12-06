@@ -1,7 +1,4 @@
 import React, { useState } from "react";
-import { useAppointments } from "../../hooks/useAppointments";
-import { useLanguage } from "../../context/LanguageContext";
-import { Appointment } from "../../types/appointment";
 import {
   SafeAreaView,
   ScrollView,
@@ -11,22 +8,13 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from "react-native";
+import { useAppointments } from "../../hooks/useAppointments";
+import { useLanguage } from "../../context/LanguageContext";
+import { Appointment } from "../../types/appointment";
 
 type Step = "profile" | "datetime" | "summary";
-
-const DAYS = [21, 22, 23, 24, 25, 26];
-
-const WEEKDAYS: Record<string, string[]> = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
-  kk: ["Жексенбі", "Дүйсенбі", "Сейсенбі", "Сәрсенбі", "Бейсенбі", "Жұма", "Сенбі"],
-};
-
-const formatAppointmentDate = (day: number, language: string, month: string) => {
-  const weekdays = WEEKDAYS[language] || WEEKDAYS.en;
-  const weekday = weekdays[new Date(2026, 10, day).getDay()];
-  return `${weekday}, ${day} ${month} 2026`;
-};
+type PatientType = "Yourself" | "Another Person";
+type Gender = "Male" | "Female" | "Other";
 
 const TIME_SLOTS = [
   "9:00 AM",
@@ -43,70 +31,175 @@ const TIME_SLOTS = [
   "2:30 PM",
 ];
 
-const CALENDAR_DAYS = [
-  1, 2, 3, 4, 5, 6, 7,
-  8, 9, 10, 11, 12, 13, 14,
-  15, 16, 17, 18, 19, 20, 21,
-  22, 23, 24, 25, 26, 27, 28,
-  29, 30,
-];
+const WEEKDAYS: Record<string, string[]> = {
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+  kk: ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"],
+};
+
+const LOCALES: Record<string, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  kk: "kk-KZ",
+};
 
 interface Props {
   navigation?: any;
   onBack?: () => void;
+  route?: any;
 }
 
-export default function ScheduleScreen({ navigation, onBack, route }: Props & { route?: any }) {
+export default function ScheduleScreen({
+  navigation,
+  onBack,
+  route,
+}: Props) {
   const { t, language } = useLanguage();
-  const [step, setStep] = useState<Step>("profile");
   const [appointments, setAppointments] = useAppointments();
 
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+  const daysInMonth = new Date(
+    currentYear,
+    currentMonth + 1,
+    0
+  ).getDate();
+  const firstWeekday = new Date(
+    currentYear,
+    currentMonth,
+    1
+  ).getDay();
+
+  const existingAppointment = route?.params?.appointment;
+
+  const [step, setStep] = useState<Step>("profile");
+
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<number>(() => {
-    const dateText = route?.params?.appointment?.date || "";
-    const match = String(dateText).match(/\b(\d{1,2})\b/);
+    const match = String(existingAppointment?.date || "").match(/\b(\d{1,2})\b/);
     const day = Number(match?.[1]);
-    return day >= 1 && day <= 30 ? day : 24;
+
+    if (day >= 1 && day <= daysInMonth) {
+      return day;
+    }
+
+    return Math.min(24, daysInMonth);
   });
 
   const [selectedTime, setSelectedTime] = useState<string>(
-    route?.params?.appointment?.time || "10:00 AM"
+    existingAppointment?.time || "10:00 AM"
   );
 
+  const [patientType, setPatientType] = useState<PatientType>(
+    existingAppointment?.patientType || "Yourself"
+  );
+
+  const [age, setAge] = useState<string>(
+    existingAppointment?.age || "30+"
+  );
+
+  const [gender, setGender] = useState<Gender>(
+    existingAppointment?.gender || "Female"
+  );
+
+  const [problemText, setProblemText] = useState<string>(
+    existingAppointment?.problemText || ""
+  );
+
+  const locale = LOCALES[language] || LOCALES.en;
+  const weekdayLabels = WEEKDAYS[language] || WEEKDAYS.en;
+
+  const monthName = new Intl.DateTimeFormat(locale, {
+    month: "long",
+  }).format(new Date(currentYear, currentMonth, 1));
+
+  const calendarTitle = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(currentYear, currentMonth, 1));
+
+  const formatAppointmentDate = (day: number) => {
+    return new Intl.DateTimeFormat(locale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(currentYear, currentMonth, day));
+  };
+
   const stepLabels = {
-    en: { doctor: "Doctor", timeSlot: "Time Slot", appointment: "Appointment" },
-    ru: { doctor: "Врач", timeSlot: "Время", appointment: "Запись" },
-    kk: { doctor: "Дәрігер", timeSlot: "Уақыт", appointment: "Қабылдау" },
+    en: {
+      doctor: "Doctor",
+      timeSlot: "Time Slot",
+      appointment: "Appointment",
+    },
+    ru: {
+      doctor: "Врач",
+      timeSlot: "Время",
+      appointment: "Запись",
+    },
+    kk: {
+      doctor: "Дәрігер",
+      timeSlot: "Уақыт",
+      appointment: "Қабылдау",
+    },
   }[language] || {
     doctor: "Doctor",
     timeSlot: "Time Slot",
     appointment: "Appointment",
   };
-  const [patientType, setPatientType] = useState<"Yourself" | "Another Person">("Yourself");
-  const [age, setAge] = useState<string>("30+");
-  const [gender, setGender] = useState<"Male" | "Female" | "Other">("Female");
-  const [problemText, setProblemText] = useState<string>("");
+
+  const specialtyLabels: Record<string, string> = {
+    en: "Dermato-Endocrinology",
+    ru: "Дермато-эндокринология",
+    kk: "Дермато-эндокринология",
+  };
+
+  const specialty =
+    specialtyLabels[language] || specialtyLabels.en;
 
   const handleConfirmAppointment = () => {
-    const existing = route?.params?.appointment;
-    if (existing?.id !== undefined) {
-      setAppointments(previous => previous.map(item =>
-        item.id === existing.id
-          ? { ...item, date: formatAppointmentDate(selectedCalendarDay, language, t('november')), time: selectedTime, status: 'Upcoming' }
-          : item
-      ));
-    } else {
-      const newAppointment: Appointment = {
-        id: Date.now(),
-        doctor: 'Dr. Olivia Turner, M.D.',
-        specialty: 'Dermato-Endocrinology',
-        date: formatAppointmentDate(selectedCalendarDay, language, t('november')),
-        time: selectedTime,
-        status: 'Upcoming',
-        initials: 'OT',
-      };
-      setAppointments(previous => [...previous, newAppointment]);
-    }
-    navigation?.navigate?.('UpcomingAppointment');
+    const appointmentDate = formatAppointmentDate(selectedCalendarDay);
+    const existingId = existingAppointment?.id;
+
+    const updatedAppointment: Appointment = {
+      id: existingId ?? Date.now(),
+      doctor: "Dr. Olivia Turner, M.D.",
+      specialty,
+      date: appointmentDate,
+      time: selectedTime,
+      status: "Upcoming",
+      initials: "OT",
+      patientType,
+      age,
+      gender,
+      problemText: problemText.trim(),
+    };
+
+    setAppointments((previous) => {
+      if (existingId !== undefined) {
+        const exists = previous.some(
+          (item) => item.id === existingId
+        );
+
+        if (exists) {
+          return previous.map((item) =>
+            item.id === existingId
+              ? {
+                  ...item,
+                  ...updatedAppointment,
+                  cancelReason: undefined,
+                  cancelComment: undefined,
+                }
+              : item
+          );
+        }
+      }
+
+      return [...previous, updatedAppointment];
+    });
+
+    navigation?.navigate?.("UpcomingAppointment");
   };
 
   const handleBack = () => {
@@ -114,10 +207,12 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
       setStep("datetime");
       return;
     }
+
     if (step === "datetime") {
       setStep("profile");
       return;
     }
+
     if (onBack) {
       onBack();
     } else if (navigation?.goBack) {
@@ -125,53 +220,82 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
     }
   };
 
+  const renderStepTab = (
+    tabStep: Step,
+    label: string
+  ) => (
+    <TouchableOpacity
+      key={tabStep}
+      style={[
+        styles.stepTab,
+        step === tabStep && styles.stepTabActive,
+      ]}
+      onPress={() => setStep(tabStep)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: step === tabStep }}
+    >
+      <Text
+        style={[
+          styles.stepTabText,
+          step === tabStep && styles.stepTabTextActive,
+        ]}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+
+  const renderBackButton = () => (
+    <TouchableOpacity
+      onPress={handleBack}
+      accessibilityRole="button"
+      accessibilityLabel={
+        language === "kk"
+          ? "Артқа"
+          : language === "ru"
+          ? "Назад"
+          : "Go back"
+      }
+    >
+      <Text style={styles.backArrow}>{"<"}</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* Қадам ауыстырғыш (8-бөлімнің 3 экраны) */}
       <View style={styles.stepSwitcher}>
-        <TouchableOpacity
-          style={[styles.stepTab, step === "profile" && styles.stepTabActive]}
-          onPress={() => setStep("profile")}
-        >
-          <Text style={[styles.stepTabText, step === "profile" && styles.stepTabTextActive]}>
-            {stepLabels.doctor}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.stepTab, step === "datetime" && styles.stepTabActive]}
-          onPress={() => setStep("datetime")}
-        >
-          <Text style={[styles.stepTabText, step === "datetime" && styles.stepTabTextActive]}>
-            {stepLabels.timeSlot}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.stepTab, step === "summary" && styles.stepTabActive]}
-          onPress={() => setStep("summary")}
-        >
-          <Text style={[styles.stepTabText, step === "summary" && styles.stepTabTextActive]}>
-            {stepLabels.appointment}
-          </Text>
-        </TouchableOpacity>
+        {renderStepTab("profile", stepLabels.doctor)}
+        {renderStepTab("datetime", stepLabels.timeSlot)}
+        {renderStepTab("summary", stepLabels.appointment)}
       </View>
 
-      {/* 1-ЭКРАН: Дәрігер профилі, тәжірибесі және күнтізбе */}
       {step === "profile" && (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.topHeader}>
-            <TouchableOpacity onPress={handleBack}>
-              <Text style={styles.backArrow}>{"<"}</Text>
-            </TouchableOpacity>
+            {renderBackButton()}
+
             <TouchableOpacity
               style={styles.primaryPillBtn}
               onPress={() => setStep("datetime")}
             >
-              <Text style={styles.primaryPillText}>{t('schedule')}</Text>
+              <Text style={styles.primaryPillText}>
+                {t("schedule")}
+              </Text>
             </TouchableOpacity>
+
             <View style={styles.miniActions}>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>📞</Text></View>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>💬</Text></View>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>♡</Text></View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>📞</Text>
+              </View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>💬</Text>
+              </View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>♡</Text>
+              </View>
             </View>
           </View>
 
@@ -179,45 +303,102 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
             <View style={styles.avatarBox}>
               <Text style={styles.avatarInitials}>OT</Text>
             </View>
+
             <View style={styles.doctorMeta}>
               <View style={styles.expBadge}>
-                <Text style={styles.expBadgeText}>{t('yearsExperience')}</Text>
+                <Text style={styles.expBadgeText}>
+                  {t("yearsExperience")}
+                </Text>
               </View>
-              <Text style={styles.doctorName}>Dr. Olivia Turner, M.D.</Text>
-              <Text style={styles.doctorSpec}>Dermato-Endocrinology</Text>
+
+              <Text style={styles.doctorName}>
+                Dr. Olivia Turner, M.D.
+              </Text>
+
+              <Text style={styles.doctorSpec}>
+                {specialty}
+              </Text>
+
               <View style={styles.statsRow}>
                 <Text style={styles.statChip}>★ 5</Text>
                 <Text style={styles.statChip}>💬 60</Text>
-                <Text style={styles.statChip}>🕒 Mon–Sat · 9:00–17:00</Text>
+                <Text style={styles.statChip}>
+                  🕒 Mon–Sat · 9:00–17:00
+                </Text>
               </View>
             </View>
           </View>
 
-          <Text style={styles.sectionHeading}>{t('profile')}</Text>
-          <Text style={styles.bodyCopy}>
-            {t('doctorProfileText')}
+          <Text style={styles.sectionHeading}>
+            {t("profile")}
           </Text>
 
-          <Text style={styles.sectionHeading}>{t('focus')}</Text>
           <Text style={styles.bodyCopy}>
-            {t('focusText')}
+            {t("doctorProfileText")}
+          </Text>
+
+          <Text style={styles.sectionHeading}>
+            {t("focus")}
+          </Text>
+
+          <Text style={styles.bodyCopy}>
+            {t("focusText")}
           </Text>
 
           <View style={styles.calendarCard}>
             <View style={styles.calendarHeader}>
-              <Text style={styles.calendarMonth}>{t('november')} 2026</Text>
-              <Text style={styles.calendarHint}>{t('selectDate')}</Text>
+              <Text style={styles.calendarMonth}>
+                {calendarTitle}
+              </Text>
+
+              <Text style={styles.calendarHint}>
+                {t("selectDate")}
+              </Text>
             </View>
+
+            <View style={styles.weekdayRow}>
+              {weekdayLabels.map((day, index) => (
+                <Text key={`${day}-${index}`} style={styles.weekdayText}>
+                  {day}
+                </Text>
+              ))}
+            </View>
+
             <View style={styles.calendarGrid}>
-              {CALENDAR_DAYS.map((dayNum) => {
-                const isSelected = dayNum === selectedCalendarDay;
+              {Array.from(
+                { length: firstWeekday },
+                (_, index) => (
+                  <View
+                    key={`empty-${index}`}
+                    style={styles.calDayCell}
+                  />
+                )
+              )}
+
+              {Array.from(
+                { length: daysInMonth },
+                (_, index) => index + 1
+              ).map((dayNum) => {
+                const isSelected =
+                  dayNum === selectedCalendarDay;
+
                 return (
                   <TouchableOpacity
                     key={dayNum}
-                    style={[styles.calDayCell, isSelected && styles.calDaySelected]}
-                    onPress={() => setSelectedCalendarDay(dayNum)}
+                    style={[
+                      styles.calDayCell,
+                      isSelected && styles.calDaySelected,
+                    ]}
+                    onPress={() =>
+                      setSelectedCalendarDay(dayNum)
+                    }
                   >
-                    <Text style={[styles.calDayText, isSelected && styles.calDayTextSelected]}>
+                    <Text
+                      style={[
+                        styles.calDayText,
+                        isSelected && styles.calDayTextSelected,
+                      ]}
+                    >
                       {dayNum}
                     </Text>
                   </TouchableOpacity>
@@ -230,61 +411,129 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
             style={styles.fullBlueBtn}
             onPress={() => setStep("datetime")}
           >
-            <Text style={styles.fullBlueBtnText}>{t('chooseTimeSlot')}</Text>
+            <Text style={styles.fullBlueBtnText}>
+              {t("chooseTimeSlot")}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       )}
 
-      {/* 2-ЭКРАН: Күн, уақыт және пациент мәліметтері */}
       {step === "datetime" && (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.topHeader}>
-            <TouchableOpacity onPress={handleBack}>
-              <Text style={styles.backArrow}>{"<"}</Text>
-            </TouchableOpacity>
-            <Text style={styles.screenTitleBlue}>Dr. Olivia Turner, M.D.</Text>
+            {renderBackButton()}
+
+            <Text style={styles.screenTitleBlue}>
+              Dr. Olivia Turner, M.D.
+            </Text>
+
             <View style={styles.miniActions}>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>📞</Text></View>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>💬</Text></View>
-              <View style={styles.miniCircle}><Text style={styles.miniGlyph}>★</Text></View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>📞</Text>
+              </View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>💬</Text>
+              </View>
+              <View style={styles.miniCircle}>
+                <Text style={styles.miniGlyph}>★</Text>
+              </View>
             </View>
           </View>
 
+          <View style={styles.selectedDateCard}>
+            <Text style={styles.selectedDateLabel}>
+              {t("selectDate")}
+            </Text>
+            <Text style={styles.selectedDateValue}>
+              {formatAppointmentDate(selectedCalendarDay)}
+            </Text>
+          </View>
+
           <View style={styles.daysStrip}>
-            {DAYS.map((dayNum) => {
-              const active = dayNum === selectedCalendarDay;
-              const weekday = (WEEKDAYS[language] || WEEKDAYS.en)[
-                new Date(2026, 10, dayNum).getDay()
+            {Array.from(
+              { length: Math.min(6, daysInMonth) },
+              (_, index) => {
+                const startDay = Math.max(
+                  1,
+                  Math.min(
+                    selectedCalendarDay - 2,
+                    daysInMonth - 5
+                  )
+                );
+
+                return startDay + index;
+              }
+            ).map((dayNum) => {
+              const active =
+                dayNum === selectedCalendarDay;
+
+              const weekday = weekdayLabels[
+                new Date(
+                  currentYear,
+                  currentMonth,
+                  dayNum
+                ).getDay()
               ];
 
               return (
                 <TouchableOpacity
                   key={dayNum}
-                  style={[styles.dayPill, active && styles.dayPillActive]}
-                  onPress={() => setSelectedCalendarDay(dayNum)}
+                  style={[
+                    styles.dayPill,
+                    active && styles.dayPillActive,
+                  ]}
+                  onPress={() =>
+                    setSelectedCalendarDay(dayNum)
+                  }
                 >
-                  <Text style={[styles.dayDateText, active && styles.whiteText]}>
+                  <Text
+                    style={[
+                      styles.dayDateText,
+                      active && styles.whiteText,
+                    ]}
+                  >
                     {dayNum}
                   </Text>
-                  <Text style={[styles.dayNameText, active && styles.whiteText]}>
-                    {weekday.slice(0, 3)}
+
+                  <Text
+                    style={[
+                      styles.dayNameText,
+                      active && styles.whiteText,
+                    ]}
+                  >
+                    {weekday}
                   </Text>
                 </TouchableOpacity>
               );
             })}
           </View>
 
-          <Text style={styles.sectionHeading}>{t('availableTime')}</Text>
+          <Text style={styles.sectionHeading}>
+            {t("availableTime")}
+          </Text>
+
           <View style={styles.slotsGrid}>
             {TIME_SLOTS.map((slot) => {
               const active = slot === selectedTime;
+
               return (
                 <TouchableOpacity
                   key={slot}
-                  style={[styles.slotChip, active && styles.slotChipActive]}
+                  style={[
+                    styles.slotChip,
+                    active && styles.slotChipActive,
+                  ]}
                   onPress={() => setSelectedTime(slot)}
                 >
-                  <Text style={[styles.slotText, active && styles.whiteText]}>
+                  <Text
+                    style={[
+                      styles.slotText,
+                      active && styles.whiteText,
+                    ]}
+                  >
                     {slot}
                   </Text>
                 </TouchableOpacity>
@@ -292,122 +541,215 @@ export default function ScheduleScreen({ navigation, onBack, route }: Props & { 
             })}
           </View>
 
-          <Text style={styles.sectionHeading}>{t('patientDetails')}</Text>
+          <Text style={styles.sectionHeading}>
+            {t("patientDetails")}
+          </Text>
+
           <View style={styles.rowGap}>
-            {(["Yourself", "Another Person"] as const).map((type) => (
+            {(["Yourself", "Another Person"] as const).map(
+              (type) => (
+                <TouchableOpacity
+                  key={type}
+                  style={[
+                    styles.choicePill,
+                    patientType === type &&
+                      styles.choicePillActive,
+                  ]}
+                  onPress={() => setPatientType(type)}
+                >
+                  <Text
+                    style={[
+                      styles.choiceText,
+                      patientType === type && styles.whiteText,
+                    ]}
+                  >
+                    {type === "Yourself"
+                      ? t("yourself")
+                      : t("anotherPerson")}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
+          </View>
+
+          <Text style={styles.fieldLabel}>
+            {t("age")}
+          </Text>
+
+          <View style={styles.rowGap}>
+            {["20s", "30+", "40+"].map((ageOption) => (
               <TouchableOpacity
-                key={type === 'Yourself' ? t('yourself') : t('anotherPerson')}
-                style={[styles.choicePill, patientType === type && styles.choicePillActive]}
-                onPress={() => setPatientType(type)}
+                key={ageOption}
+                style={[
+                  styles.smallChip,
+                  age === ageOption && styles.choicePillActive,
+                ]}
+                onPress={() => setAge(ageOption)}
               >
-                <Text style={[styles.choiceText, patientType === type && styles.whiteText]}>
-                  {type === 'Yourself' ? t('yourself') : t('anotherPerson')}
+                <Text
+                  style={[
+                    styles.choiceText,
+                    age === ageOption && styles.whiteText,
+                  ]}
+                >
+                  {ageOption}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <Text style={styles.fieldLabel}>{t('age')}</Text>
+          <Text style={styles.fieldLabel}>
+            {t("gender")}
+          </Text>
+
           <View style={styles.rowGap}>
-            {["20s", "30+", "40+"].map((ageOpt) => (
-              <TouchableOpacity
-                key={ageOpt}
-                style={[styles.smallChip, age === ageOpt && styles.choicePillActive]}
-                onPress={() => setAge(ageOpt)}
-              >
-                <Text style={[styles.choiceText, age === ageOpt && styles.whiteText]}>
-                  {ageOpt}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {(["Male", "Female", "Other"] as const).map(
+              (genderOption) => (
+                <TouchableOpacity
+                  key={genderOption}
+                  style={[
+                    styles.smallChip,
+                    gender === genderOption &&
+                      styles.choicePillActive,
+                  ]}
+                  onPress={() => setGender(genderOption)}
+                >
+                  <Text
+                    style={[
+                      styles.choiceText,
+                      gender === genderOption &&
+                        styles.whiteText,
+                    ]}
+                  >
+                    {genderOption === "Male"
+                      ? t("male")
+                      : genderOption === "Female"
+                      ? t("female")
+                      : t("other")}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
           </View>
 
-          <Text style={styles.fieldLabel}>{t('gender')}</Text>
-          <View style={styles.rowGap}>
-            {(["Male", "Female", "Other"] as const).map((g) => (
-              <TouchableOpacity
-                key={g === 'Male' ? t('male') : g === 'Female' ? t('female') : t('other')}
-                style={[styles.smallChip, gender === g && styles.choicePillActive]}
-                onPress={() => setGender(g)}
-              >
-                <Text style={[styles.choiceText, gender === g && styles.whiteText]}>
-                  {g === 'Male' ? t('male') : g === 'Female' ? t('female') : t('other')}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <Text style={styles.fieldLabel}>
+            {t("describeProblem")}
+          </Text>
 
-          <Text style={styles.fieldLabel}>{t('describeProblem')}</Text>
           <TextInput
             style={styles.textArea}
             placeholder={t("symptomsPlaceholder")}
             placeholderTextColor="#8A94A6"
             multiline
+            maxLength={500}
             value={problemText}
             onChangeText={setProblemText}
+            textAlignVertical="top"
           />
+
+          <Text style={styles.characterCount}>
+            {problemText.length}/500
+          </Text>
 
           <TouchableOpacity
             style={styles.fullBlueBtn}
             onPress={() => setStep("summary")}
           >
-            <Text style={styles.fullBlueBtnText}>{t('continue')}</Text>
+            <Text style={styles.fullBlueBtnText}>
+              {t("continue")}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       )}
 
-      {/* 3-ЭКРАН: Your Appointment (Қорытынды жазба) */}
       {step === "summary" && (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.topHeader}>
-            <TouchableOpacity onPress={handleBack}>
-              <Text style={styles.backArrow}>{"<"}</Text>
-            </TouchableOpacity>
-            <Text style={styles.screenTitleBlue}>{t('yourAppointment')}</Text>
+            {renderBackButton()}
+
+            <Text style={styles.screenTitleBlue}>
+              {t("yourAppointment")}
+            </Text>
+
             <View style={{ width: 20 }} />
           </View>
 
           <View style={styles.summaryDoctorCard}>
             <View style={styles.avatarBoxSmall}>
-              <Text style={styles.avatarInitialsSmall}>OT</Text>
+              <Text style={styles.avatarInitialsSmall}>
+                OT
+              </Text>
             </View>
+
             <View style={styles.flex1}>
-              <Text style={styles.doctorName}>Dr. Olivia Turner, M.D.</Text>
-              <Text style={styles.doctorSpec}>Dermato-Endocrinology</Text>
-              <Text style={styles.ratingInline}>★ 5 · Almaty Clinic</Text>
+              <Text style={styles.doctorName}>
+                Dr. Olivia Turner, M.D.
+              </Text>
+
+              <Text style={styles.doctorSpec}>
+                {specialty}
+              </Text>
+
+              <Text style={styles.ratingInline}>
+                ★ 5 · Almaty Clinic
+              </Text>
             </View>
           </View>
 
           <View style={styles.divider} />
 
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>{t('dateTime')}</Text>
+            <Text style={styles.summaryLabel}>
+              {t("dateTime")}
+            </Text>
+
             <Text style={styles.summaryValue}>
-              {formatAppointmentDate(selectedCalendarDay, language, t('november'))} · {selectedTime}
+              {formatAppointmentDate(selectedCalendarDay)}
+              {" · "}
+              {selectedTime}
             </Text>
           </View>
 
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>{t('patient')}</Text>
+            <Text style={styles.summaryLabel}>
+              {t("patient")}
+            </Text>
+
             <Text style={styles.summaryValue}>
-              {patientType === 'Yourself' ? t('yourself') : t('anotherPerson')} ({age}, {gender === 'Male' ? t('male') : gender === 'Female' ? t('female') : t('other')})
+              {patientType === "Yourself"
+                ? t("yourself")
+                : t("anotherPerson")}
+              {" · "}
+              {age}
+              {" · "}
+              {gender === "Male"
+                ? t("male")
+                : gender === "Female"
+                ? t("female")
+                : t("other")}
             </Text>
           </View>
 
           <View style={styles.divider} />
 
-          <Text style={styles.sectionHeading}>{t('notes')}</Text>
+          <Text style={styles.sectionHeading}>
+            {t("notes")}
+          </Text>
+
           <Text style={styles.bodyCopy}>
-            {problemText.trim()
-              ? problemText.trim()
-              : t('routineNotes')}
+            {problemText.trim() || t("routineNotes")}
           </Text>
 
           <TouchableOpacity
             style={styles.fullBlueBtn}
             onPress={handleConfirmAppointment}
           >
-            <Text style={styles.fullBlueBtnText}>{t('confirmAppointment')}</Text>
+            <Text style={styles.fullBlueBtnText}>
+              {t("confirmAppointment")}
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       )}
@@ -577,24 +919,40 @@ const styles = StyleSheet.create({
   calendarHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 10,
+    flexWrap: "wrap",
+    gap: 6,
   },
   calendarMonth: {
     fontSize: 13,
     fontWeight: "700",
     color: "#2260FF",
+    textTransform: "capitalize",
   },
   calendarHint: {
     fontSize: 11,
     color: "#6B7280",
   },
+  weekdayRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginBottom: 6,
+  },
+  weekdayText: {
+    width: 34,
+    textAlign: "center",
+    fontSize: 10,
+    color: "#6B7280",
+  },
   calendarGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "flex-start",
     gap: 6,
   },
   calDayCell: {
-    width: 34,
+    width: "12%",
     height: 34,
     borderRadius: 17,
     alignItems: "center",
@@ -612,6 +970,23 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "700",
   },
+  selectedDateCard: {
+    backgroundColor: "#F4F7FF",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
+  },
+  selectedDateLabel: {
+    fontSize: 11,
+    color: "#6B7280",
+    marginBottom: 4,
+  },
+  selectedDateValue: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#2260FF",
+    textTransform: "capitalize",
+  },
   daysStrip: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -619,9 +994,10 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 16,
     marginBottom: 12,
+    gap: 4,
   },
   dayPill: {
-    width: 44,
+    flex: 1,
     paddingVertical: 8,
     borderRadius: 12,
     alignItems: "center",
@@ -702,6 +1078,12 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
     marginTop: 4,
   },
+  characterCount: {
+    textAlign: "right",
+    color: "#8A94A6",
+    fontSize: 10,
+    marginTop: 4,
+  },
   summaryDoctorCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -734,14 +1116,17 @@ const styles = StyleSheet.create({
   summaryRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-start",
     marginBottom: 8,
+    gap: 12,
   },
   summaryLabel: {
     fontSize: 12,
     color: "#6B7280",
   },
   summaryValue: {
+    flex: 1,
+    textAlign: "right",
     fontSize: 12.5,
     fontWeight: "600",
     color: "#1F2937",

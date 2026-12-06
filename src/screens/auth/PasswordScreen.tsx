@@ -5,6 +5,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 
 import CustomInput from '../../components/common/CustomInput';
@@ -25,7 +28,8 @@ const translations = {
     fillFields: 'Fill in all fields.',
     mismatch: 'Passwords do not match.',
     shortPassword: 'Password must contain at least 8 characters.',
-    created: 'Password passed validation successfully.',
+    created: 'Password passed validation successfully. You can now log in.',
+    back: 'Go back',
   },
   ru: {
     title: 'Создать пароль',
@@ -40,7 +44,8 @@ const translations = {
     fillFields: 'Заполните все поля.',
     mismatch: 'Пароли не совпадают.',
     shortPassword: 'Пароль должен содержать не менее 8 символов.',
-    created: 'Пароль успешно прошёл проверку.',
+    created: 'Пароль успешно прошёл проверку. Теперь вы можете войти.',
+    back: 'Назад',
   },
   kk: {
     title: 'Құпиясөз орнату',
@@ -55,7 +60,8 @@ const translations = {
     fillFields: 'Барлық өрістерді толтырыңыз.',
     mismatch: 'Құпиясөздер сәйкес келмейді.',
     shortPassword: 'Құпиясөз кемінде 8 таңбадан тұруы керек.',
-    created: 'Құпиясөз тексеруден сәтті өтті.',
+    created: 'Құпиясөз тексеруден өтті. Енді жүйеге кіре аласыз.',
+    back: 'Артқа',
   },
 };
 
@@ -68,7 +74,9 @@ export default function PasswordScreen({ navigation }: Props) {
   const [confirm, setConfirm] = useState('');
 
   const { language } = useLanguage();
-  const t = translations[language];
+  const t =
+    translations[language as keyof typeof translations] ??
+    translations.en;
 
   const createPassword = () => {
     if (!password.trim() || !confirm.trim()) {
@@ -86,49 +94,68 @@ export default function PasswordScreen({ navigation }: Props) {
       return;
     }
 
-    Alert.alert(t.success, t.created);
-    navigation('login');
+    Alert.alert(t.success, t.created, [
+      {
+        text: 'OK',
+        onPress: () => navigation('login'),
+      },
+    ]);
   };
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={() => navigation('signup')}>
-        <Text style={styles.back}>‹</Text>
-      </TouchableOpacity>
+    <KeyboardAvoidingView
+      style={styles.keyboard}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TouchableOpacity
+          onPress={() => navigation('signup')}
+          accessibilityRole="button"
+          accessibilityLabel={t.back}
+        >
+          <Text style={styles.back}>‹</Text>
+        </TouchableOpacity>
 
-      <Text style={styles.title}>{t.title}</Text>
+        <Text style={styles.title}>{t.title}</Text>
 
-      <Text style={styles.description}>
-        {t.description}
-      </Text>
+        <Text style={styles.description}>
+          {t.description}
+        </Text>
 
-      <CustomInput
-        title={t.password}
-        placeholder={t.passwordPlaceholder}
-        secure
-        value={password}
-        onChangeText={setPassword}
-      />
+        <CustomInput
+          title={t.password}
+          placeholder={t.passwordPlaceholder}
+          secure
+          value={password}
+          onChangeText={setPassword}
+        />
 
-      <CustomInput
-        title={t.confirm}
-        placeholder={t.confirmPlaceholder}
-        secure
-        value={confirm}
-        onChangeText={setConfirm}
-      />
+        <CustomInput
+          title={t.confirm}
+          placeholder={t.confirmPlaceholder}
+          secure
+          value={confirm}
+          onChangeText={setConfirm}
+        />
 
-      <CustomButton
-        title={t.create}
-        onPress={createPassword}
-      />
-    </View>
+        <CustomButton
+          title={t.create}
+          onPress={createPassword}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  keyboard: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
     backgroundColor: '#FFFFFF',
     padding: 25,
     paddingTop: 55,
