@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   View,
@@ -9,7 +10,6 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native';
-
 import { Ionicons } from '@expo/vector-icons';
 
 import DoctorCard from '../../components/doctors/DoctorCard';
@@ -39,6 +39,7 @@ const translations = {
     noAppointments: 'No upcoming appointments',
     noDoctors: 'No doctors found',
     trySearch: 'Try searching with another name',
+    settings: 'Settings',
   },
   ru: {
     welcome: 'С возвращением',
@@ -57,6 +58,7 @@ const translations = {
     noAppointments: 'Нет предстоящих записей',
     noDoctors: 'Врачи не найдены',
     trySearch: 'Попробуйте другое имя',
+    settings: 'Настройки',
   },
   kk: {
     welcome: 'Қайта оралғаныңызға қуаныштымыз',
@@ -75,14 +77,17 @@ const translations = {
     noAppointments: 'Алдағы қабылдаулар жоқ',
     noDoctors: 'Дәрігерлер табылмады',
     trySearch: 'Басқа есіммен іздеп көріңіз',
+    settings: 'Баптаулар',
   },
 };
 
 export default function HomeScreen({ navigation }: any) {
   const { language } = useLanguage();
-  const tr = translations[language as keyof typeof translations] || translations.en;
+  const tr =
+    translations[language as keyof typeof translations] || translations.en;
 
   const [appointments] = useAppointments();
+
   const homeAppointment = appointments.find(
     item => item.status === 'Upcoming'
   );
@@ -134,44 +139,46 @@ export default function HomeScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={localStyles.safe}>
+    <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
 
-      <View style={localStyles.container}>
+      <View style={styles.container}>
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={localStyles.scrollContent}
+          contentContainerStyle={styles.scrollContent}
         >
-          <View style={localStyles.header}>
-            <View style={localStyles.profile}>
-              <View style={localStyles.avatar}>
+          <View style={styles.header}>
+            <View style={styles.profile}>
+              <View style={styles.avatar}>
                 <Ionicons name="person" size={24} color="#FFFFFF" />
               </View>
 
               <View style={{ flex: 1 }}>
-                <Text style={localStyles.welcome}>{tr.welcome}</Text>
-                <Text style={localStyles.userName}>John Doe</Text>
-                <Text style={localStyles.greeting}>{tr.greeting}</Text>
+                <Text style={styles.welcome}>{tr.welcome}</Text>
+                <Text style={styles.userName}>John Doe</Text>
+                <Text style={styles.greeting}>{tr.greeting}</Text>
               </View>
             </View>
 
             <TouchableOpacity
-              style={localStyles.notificationButton}
+              style={styles.notificationButton}
               onPress={() => navigation.navigate('NotificationSettings')}
-              accessibilityRole="button"
-              accessibilityLabel="Notifications"
             >
-              <Ionicons name="notifications-outline" size={23} color="#365FF5" />
+              <Ionicons
+                name="notifications-outline"
+                size={23}
+                color="#365FF5"
+              />
             </TouchableOpacity>
           </View>
 
-          <View style={localStyles.searchBox}>
+          <View style={styles.searchBox}>
             <Ionicons name="search-outline" size={21} color="#8A97B2" />
             <TextInput
               placeholder={tr.search}
               placeholderTextColor="#9AA5BA"
-              style={localStyles.searchInput}
+              style={styles.searchInput}
               value={search}
               onChangeText={setSearch}
               autoCapitalize="none"
@@ -185,65 +192,66 @@ export default function HomeScreen({ navigation }: any) {
             )}
           </View>
 
-          <View style={localStyles.quickActions}>
+          <View style={styles.quickActions}>
             <TouchableOpacity
-              style={localStyles.actionCard}
+              style={styles.actionCard}
               onPress={() => navigation.navigate('Doctors')}
               activeOpacity={0.8}
-              accessibilityRole="button"
             >
-              <View style={[localStyles.actionIcon, { backgroundColor: '#EAF0FF' }]}>
+              <View style={[styles.actionIcon, { backgroundColor: '#EAF0FF' }]}>
                 <Ionicons name="medkit-outline" size={25} color="#365FF5" />
               </View>
-              <Text style={localStyles.actionTitle}>{tr.doctors}</Text>
-              <Text style={localStyles.actionDescription}>{tr.doctorsDesc}</Text>
+              <Text style={styles.actionTitle}>{tr.doctors}</Text>
+              <Text style={styles.actionDescription}>{tr.doctorsDesc}</Text>
               <Ionicons name="arrow-forward" size={17} color="#365FF5" />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={localStyles.actionCard}
+              style={styles.actionCard}
               onPress={() => navigation.navigate('FavoriteDoctors')}
               activeOpacity={0.8}
-              accessibilityRole="button"
             >
-              <View style={[localStyles.actionIcon, { backgroundColor: '#FFF0F2' }]}>
+              <View style={[styles.actionIcon, { backgroundColor: '#FFF0F2' }]}>
                 <Ionicons name="heart-outline" size={25} color="#EF6683" />
               </View>
-              <Text style={localStyles.actionTitle}>{tr.favorite}</Text>
-              <Text style={localStyles.actionDescription}>{tr.favoriteDesc}</Text>
+              <Text style={styles.actionTitle}>{tr.favorite}</Text>
+              <Text style={styles.actionDescription}>{tr.favoriteDesc}</Text>
               <Ionicons name="arrow-forward" size={17} color="#EF6683" />
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity
             onPress={() => navigation.navigate('HealthOverview')}
-            style={localStyles.healthCard}
+            style={styles.healthCard}
             activeOpacity={0.85}
-            accessibilityRole="button"
           >
-            <View style={localStyles.healthIcon}>
+            <View style={styles.healthIcon}>
               <Ionicons name="fitness-outline" size={30} color="#FFFFFF" />
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={localStyles.healthTitle}>{tr.health}</Text>
-              <Text style={localStyles.healthDescription}>{tr.healthDesc}</Text>
+              <Text style={styles.healthTitle}>{tr.health}</Text>
+              <Text style={styles.healthDescription}>{tr.healthDesc}</Text>
             </View>
 
-            <Ionicons name="arrow-forward-circle" size={29} color="#FFFFFF" />
+            <Ionicons
+              name="arrow-forward-circle"
+              size={29}
+              color="#FFFFFF"
+            />
           </TouchableOpacity>
 
-          <View style={localStyles.sectionCard}>
-            <Text style={localStyles.sectionTitle}>{tr.schedule}</Text>
+          <View style={styles.sectionCard}>
+            <Text style={styles.sectionTitle}>{tr.schedule}</Text>
 
             <DateSelector
               selectedDate={selectedDate}
               onSelect={setSelectedDate}
             />
 
-            <View style={localStyles.appointmentHeader}>
-              <Text style={localStyles.timeLabel}>10 AM</Text>
-              <Text style={localStyles.todayLabel}>
+            <View style={styles.appointmentHeader}>
+              <Text style={styles.timeLabel}>10 AM</Text>
+              <Text style={styles.todayLabel}>
                 {selectedDate} - {tr.today}
               </Text>
             </View>
@@ -269,24 +277,27 @@ export default function HomeScreen({ navigation }: any) {
                 }
               />
             ) : (
-              <View style={localStyles.noAppointment}>
-                <Ionicons name="calendar-outline" size={25} color="#8A9BC2" />
-                <Text style={localStyles.noAppointmentText}>
+              <View style={styles.noAppointment}>
+                <Ionicons
+                  name="calendar-outline"
+                  size={25}
+                  color="#8A9BC2"
+                />
+                <Text style={styles.noAppointmentText}>
                   {tr.noAppointments}
                 </Text>
               </View>
             )}
           </View>
 
-          <View style={localStyles.doctorsSection}>
-            <View style={localStyles.doctorHeader}>
-              <Text style={localStyles.sectionTitle}>{tr.available}</Text>
+          <View style={styles.doctorsSection}>
+            <View style={styles.doctorHeader}>
+              <Text style={styles.sectionTitle}>{tr.available}</Text>
 
               <TouchableOpacity
                 onPress={() => navigation.navigate('Doctors')}
-                accessibilityRole="button"
               >
-                <Text style={localStyles.seeAll}>{tr.seeAll}</Text>
+                <Text style={styles.seeAll}>{tr.seeAll}</Text>
               </TouchableOpacity>
             </View>
 
@@ -301,21 +312,24 @@ export default function HomeScreen({ navigation }: any) {
             ))}
 
             {filteredDoctors.length === 0 && (
-              <View style={localStyles.emptyContainer}>
-                <Ionicons name="search-outline" size={40} color="#AAB8E8" />
-                <Text style={localStyles.emptyTitle}>{tr.noDoctors}</Text>
-                <Text style={localStyles.emptyDescription}>{tr.trySearch}</Text>
+              <View style={styles.emptyContainer}>
+                <Ionicons
+                  name="search-outline"
+                  size={40}
+                  color="#AAB8E8"
+                />
+                <Text style={styles.emptyTitle}>{tr.noDoctors}</Text>
+                <Text style={styles.emptyDescription}>{tr.trySearch}</Text>
               </View>
             )}
           </View>
 
           <TouchableOpacity
-            style={localStyles.settingsButton}
+            style={styles.settingsButton}
             onPress={() => navigation.navigate('Settings')}
-            accessibilityRole="button"
           >
             <Ionicons name="settings-outline" size={19} color="#64748B" />
-            <Text style={localStyles.settingsText}>Settings</Text>
+            <Text style={styles.settingsText}>{tr.settings}</Text>
             <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
           </TouchableOpacity>
         </ScrollView>
@@ -329,7 +343,7 @@ export default function HomeScreen({ navigation }: any) {
   );
 }
 
-const localStyles = StyleSheet.create({
+const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: '#F5F7FC',
